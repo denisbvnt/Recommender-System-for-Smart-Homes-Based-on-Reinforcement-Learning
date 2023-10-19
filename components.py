@@ -1,0 +1,52 @@
+import random
+from collections import deque, namedtuple
+
+import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+from parameters import DEVICE
+
+class DQN(nn.Module):
+    """Dense neural network class."""
+    def __init__(self, state_size, action_size, seed, fc1_unit=64, fc2_unit=128, fc3_unit=64):
+        super(DQN, self).__init__()
+        self.seed = torch.manual_seed(seed)
+        self.fc1 = nn.Linear(state_size, fc1_unit)
+        self.fc2 = nn.Linear(fc1_unit, fc2_unit)
+        self.fc3 = nn.Linear(fc2_unit, fc3_unit)
+        self.out = nn.Linear(fc3_unit, action_size)
+
+    def forward(self, states):
+        """Forward pass."""
+        x = F.relu(self.fc1(states))
+        x = F.relu(self.fc2(x))
+        x = F.relu(self.fc3(x))
+        return self.out(x)
+
+class ReplayBuffer:
+    """Experience replay buffer that samples uniformly."""
+    def __init__(self, buffer_size, batch_size, device='cpu'):
+        """Initializes the buffer."""
+        self.buffer = deque(maxlen=buffer_size)
+        self.batch_size = batch_size
+        self.device = device
+        self.experiences = namedtuple('Experience', field_names=['state',
+                                                               'action',
+                                                               'reward',
+                                                               'next_state'])
+
+    def add(self, state, action, reward, next_state):
+        exp = self.experiences(state, action, reward, next_state)
+        self.buffer.append(exp)
+
+    def __len__(self):
+        return len(self.buffer)
+
+    def sample(self):
+        experiences = random.sample(self.buffer, k=self.batch_size)
+        states = torch.from_numpy(np.vstack([e.state for e in experiences if e is not None])).float().to(DEVICE)
+        actions = torch.from_numpy(np.vstack([e.action for e in experiences if e is not None])).long().to(DEVICE)
+        rewards = torch.from_numpy(np.vstack([e.reward for e in experiences if e is not None])).float().to(DEVICE)
+        next_states = torch.from_numpy(np.vstack([e.next_state for e in experiences if e is not None])).float().to(DEVICE)
+        return (states, actions, rewards, next_states)

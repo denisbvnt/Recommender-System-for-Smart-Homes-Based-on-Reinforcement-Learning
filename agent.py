@@ -8,7 +8,7 @@ import numpy as np
 from components import DQN, ReplayBuffer
 from parameters import BUFFER_SIZE, BATCH_SIZE, LEARNING_RATE, UPDATE_EVERY, DISCOUNT, TAU, DEVICE
 
-class DQNAgent():
+class DQNAgent:
     def __init__(self, state_size, action_size, seed, action_selector):
         self.action_selector = action_selector
         self.state_size = state_size

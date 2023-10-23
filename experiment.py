@@ -20,11 +20,12 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     actions = {actuator: None for actuator in list(agents.keys())}
     agents_recommended_state = {actuator: None for actuator in list(agents.keys())}
 
+    # Initial variables
     observation_keys = historic.drop('timestamp', axis=1).columns
+    start_time = datetime.now()
     t = 0
     i = 0
-
-    start_time = datetime.now()
+    # Experiment loop
     while current_dt < last_dt:
         if (not secs_to_rec) or (historic['timestamp'][i] <= (current_dt + timedelta(seconds=secs_to_rec))):
             current_dt = historic['timestamp'][i]
@@ -59,7 +60,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             end_time = datetime.now()
             time_progress = (end_time - start_time).total_seconds()
             progress = 100 * (experimented_days / total_experimented_days)
-            print(f"{'-' * 100}")
+            print(f"\n{'-' * 100}")
             print(f'Day: {experimented_days}/{total_experimented_days} ({progress:.2f}%) | Timesteps: {t} '
                   f'| Runtime: {time_progress}s', end='\n')
             print(f'\nAvg Last Rewards:')
@@ -70,3 +71,5 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             start_time = datetime.now()
         previous_date = current_dt.date()
     return agents_selections, last_n_rewards
+
+    # TODO: Reformular a saída de resultados da função

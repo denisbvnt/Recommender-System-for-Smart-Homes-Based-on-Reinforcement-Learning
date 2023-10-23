@@ -1,7 +1,6 @@
-from gym import Env
 import numpy as np
 
-class Environment(Env):
+class Environment:
     def __init__(self):
         self.observation = None  # Initialize observation as empty
         self.state = None  # Initialize state as empty

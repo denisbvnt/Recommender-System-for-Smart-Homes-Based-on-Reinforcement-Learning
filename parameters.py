@@ -13,7 +13,7 @@ EPSILON_INIT = 1
 EPSILON_MIN = 0
 
 ACTION_SELECTOR = 'softmax'
-SECS_TO_REC = None
+SECS_TO_REC = None # If None, the recommendations will be only reactives
 SINCOS = False
 INTERVAL_TIME_MINUTES = 10
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")

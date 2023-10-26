@@ -1,7 +1,7 @@
-# 1 - Recompensa total por dia de experimento (tanto a geral quanto a de cada device atuador)
+# 1 - Recompensa total por dia de experimento (tanto a geral quanto a de cada device atuador) - V
 # 2 - Probabilidade de ON para cada device (comparação entre o padrão do dataset e o das recomendações)
 # 3 - Acurácia por dia de experimento (tanto a geral quanto a de cada device atuador)
-# 4 - Recompensa média para cada dia de experimento (tanto a geral quanto a de cada device atuador) ???
+# 4 - Recompensa média para cada dia de experimento (tanto a geral quanto a de cada device atuador) - V
 
 # - Observar se com a alteração de padrões de comportamento dentre os moradores da casa, as métricas ficam piores
 # - Caso fiquem piores, verificar o tempo de experimento que elas levam para convergirem novamente à boas métricas
@@ -11,6 +11,8 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from datetime import timedelta, datetime
+
 def reward_per_day(dataframe, rooms_dict, mode='sum'):
     if mode == 'sum':
         df = dataframe.groupby('experiment_day').sum()
@@ -39,6 +41,55 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
                 plt.text(x=-10, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
                          horizontalalignment='right', verticalalignment='center')
                 plt.yticks(y_ticks)
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+    return fig
+
+def time_to_interval(datetime_list, delta_min):
+    time_interval = []
+    start = datetime_list[0]
+    end = start + timedelta(minutes=delta_min)
+    for dt in datetime_list:
+        if dt < start or dt >= end:
+            start = end
+            end = start + timedelta(minutes=delta_min)
+        time_interval.append(':'.join(f'{start.time()}'.split(':')[:-1]))
+    return time_interval
+
+def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd.DataFrame,
+                            rooms_dict: dict, delta_minutes: int = 10):
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+
+    real_data = real_states_df.copy()
+    # real_data['timestamp'] = real_data['timestamp'].apply(lambda dt: datetime.strptime(dt, '%Y-%m-%d %H:%M:%S.%f'))
+    real_data['time_interval'] = time_to_interval(real_data['timestamp'].copy(), delta_minutes)
+    real_data['timestamp'] = real_states_df['timestamp'].copy()
+    rec_data = recommended_states_df.copy()
+    # rec_data['timestamp'] = rec_data['timestamp'].apply(lambda dt: datetime.strptime(dt, '%Y-%m-%d %H:%M:%S.%f'))
+    rec_data['time_interval'] = time_to_interval(rec_data['timestamp'].copy(), delta_minutes)
+    rec_data['timestamp'] = recommended_states_df['timestamp'].copy()
+
+    j = 0
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 1.8 * len(rooms_dict)))
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            (real_data.groupby('time_interval').sum(numeric_only=True) / real_data.groupby('time_interval').count())[
+                device].plot(color='r', style=':', label='real')
+            (rec_data.groupby('time_interval').sum(numeric_only=True) / rec_data.groupby('time_interval').count())[
+                device].plot(color='b', style=':', label='recommendations')
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                         verticalalignment='center')
+                plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
+                if y == 0:
+                    plt.legend(bbox_to_anchor=(0.3, 2))
             else:
                 plt.yticks([])
             plt.xlabel('')

@@ -13,6 +13,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from datetime import timedelta, datetime
 
+
 def reward_per_day(dataframe, rooms_dict, mode='sum'):
     if mode == 'sum':
         df = dataframe.groupby('experiment_day').sum()
@@ -33,7 +34,7 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
     for y, room in enumerate(rooms_dict.keys()):
         for i, device in enumerate(rooms_dict[room]):
             values = df[device]
-            plt.subplot(len(rooms_dict), graph_max_lenght, j+(i+1))
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             plt.plot(values)
             if i == 0:
@@ -49,6 +50,35 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
         j += graph_max_lenght
     return fig
 
+
+def cumulative_average_reward(dataframe, rooms_dict):
+    actuators_list = [value for values in rooms_dict.values() for value in values]
+    df = pd.concat([dataframe[actuators_list].expanding().mean(), dataframe['experiment_day']], axis=1).groupby(
+        'experiment_day').last()
+    y_ticks = list(np.arange(start=-1, stop=0.1, step=0.2))
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
+    j = 0
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            values = df[device]
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            plt.plot(values)
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-10, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
+                         horizontalalignment='right', verticalalignment='center')
+                plt.yticks(y_ticks)
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+    return fig
+
+
 def time_to_interval(datetime_list, delta_min):
     time_interval = []
     start = datetime_list[0]
@@ -60,8 +90,9 @@ def time_to_interval(datetime_list, delta_min):
         time_interval.append(':'.join(f'{start.time()}'.split(':')[:-1]))
     return time_interval
 
+
 def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd.DataFrame,
-                            rooms_dict: dict, delta_minutes: int = 10):
+                         rooms_dict: dict, delta_minutes: int = 10):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
 
     real_data = real_states_df.copy()
@@ -90,6 +121,80 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
                 plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
                 if y == 0:
                     plt.legend(bbox_to_anchor=(0.3, 2))
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+    return fig
+
+
+def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
+
+    actuators_list = [value for values in rooms_dict.values() for value in values]
+
+    initial_date = real_states_df['timestamp'].dt.date[0]
+    real_states_df['experiment_day'] = real_states_df['timestamp'].apply(lambda dt: (dt.date() - initial_date).days + 1)
+    initial_date = recommended_states_df['timestamp'].dt.date[0]
+    recommended_states_df['experiment_day'] = recommended_states_df['timestamp'].apply(
+        lambda dt: (dt.date() - initial_date).days + 1)
+
+    accuracy_df = real_states_df[actuators_list].shift(-1, fill_value=99)[:-1] == recommended_states_df[actuators_list][
+                                                                                  :-1]
+    accuracy_df['experiment_day'] = real_states_df['experiment_day']
+
+    j = 0
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            accuracy_df.groupby('experiment_day')[device].mean().plot()
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                         verticalalignment='center')
+                plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+    return fig
+
+
+def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict):
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
+
+    actuators_list = [value for values in rooms_dict.values() for value in values]
+
+    initial_date = real_states_df['timestamp'].dt.date[0]
+    real_states_df['experiment_day'] = real_states_df['timestamp'].apply(lambda dt: (dt.date() - initial_date).days + 1)
+    initial_date = recommended_states_df['timestamp'].dt.date[0]
+    recommended_states_df['experiment_day'] = recommended_states_df['timestamp'].apply(
+        lambda dt: (dt.date() - initial_date).days + 1)
+
+    accuracy_df = real_states_df[actuators_list].shift(-1, fill_value=99)[:-1] == recommended_states_df[actuators_list][
+                                                                                  :-1]
+    accuracy_df['experiment_day'] = real_states_df['experiment_day']
+    accuracy_df = pd.concat([accuracy_df[actuators_list].expanding().mean(), accuracy_df['experiment_day']],
+                            axis=1).groupby('experiment_day').last()
+
+    j = 0
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            accuracy_df[device].plot()
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                         verticalalignment='center')
+                plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
             else:
                 plt.yticks([])
             plt.xlabel('')

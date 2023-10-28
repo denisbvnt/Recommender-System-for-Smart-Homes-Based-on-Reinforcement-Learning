@@ -16,10 +16,9 @@ def experiment(historic, environment, agents, secs_to_rec=None):
 
     # Evaluation Metrics
     experiment_day_rewards = {actuator: [] for actuator in list(agents.keys())}
-    rewards_result_df = pd.DataFrame()
+    dayli_reward_dict = {actuator_id: [] for actuator_id in list(agents.keys()) + ['experiment_day']}
     real_states = []
     recommended_states = []
-    # recommended_states = {actuator: [] for actuator in list(agents.keys())}
 
     actions = {actuator: None for actuator in list(agents.keys())}
     agents_recommended_state = {actuator: None for actuator in list(agents.keys())}
@@ -52,21 +51,12 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                 experiment_day_rewards[actuator_id].append(reward)
                 agents[actuator_id].step(last_state, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
-
             actions[actuator_id] = agents[actuator_id].act(state)  # Agente seleciona a ação a ser feita sobre o estado atual St da casa
             environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
-            # recommended_states[actuator_id].append(environment.observation[actuator_id])
             agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation).copy()
-
-            # real_states.append({current_dt: {actuator_id: current_state.copy().to_dict()}})
-            # recommended_states.append({current_dt: {actuator_id: environment.observation.copy()}})
         recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
-
         last_state = state.copy()
         recommended_observation = environment.observation.copy()
-
-
-
         t += 1
 
         if (previous_date < current_dt.date()) or (current_dt == last_dt):
@@ -78,23 +68,22 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             print(f'Day: {experimented_days}/{total_experimented_days} ({progress:.2f}%) | Timesteps: {t} '
                   f'| Runtime: {time_progress}s', end='\n')
             print(f'\nAvg Last Rewards:')
-            aux_df = pd.DataFrame()
+
+            dayli_reward_dict['experiment_day'] += (np.ones(len(list(experiment_day_rewards.values())[0]),
+                                                            dtype=int) * experimented_days).tolist()
             for actuator_id in list(agents.keys()):
-                # avg_rewards[actuator].append(np.mean(last_n_rewards[actuator][t - SHOW_EVERY:]))
-                print(f'{actuator_id}: {agents[actuator_id].reward_avg} | {np.mean(experiment_day_rewards[actuator_id])}'
+                print(f'{actuator_id}: Cumulative avg reward: {agents[actuator_id].reward_avg} | '
+                      f'Day avg reward: {np.mean(experiment_day_rewards[actuator_id])} '
                       f'Param: {agents[actuator_id].action_selector.get_param()}')
-                aux_df[actuator_id] = experiment_day_rewards[actuator_id].copy()
+                dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
                 experiment_day_rewards[actuator_id] = []
-            aux_df['experiment_day'] = experimented_days
-            rewards_result_df = pd.concat([rewards_result_df, aux_df])
             start_time = datetime.now()
         previous_date = current_dt.date()
-    recommended_states_df = pd.DataFrame(recommended_states,)
+    recommended_states_df = pd.DataFrame(recommended_states)
+    dayli_reward_df = pd.DataFrame(dayli_reward_dict)
     real_states_df = pd.DataFrame(real_states)
     print('\n')
     print('_' * 50)
     print('Experiment completed successfully!')
     print('_' * 50)
-    return recommended_states_df, real_states_df, rewards_result_df
-
-    # TODO: Reformular a saída de resultados da função
+    return recommended_states_df, real_states_df, dayli_reward_df

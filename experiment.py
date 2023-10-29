@@ -15,6 +15,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
 
     # Evaluation Metrics
     experiment_day_rewards = {actuator: [] for actuator in list(agents.keys())}
+    last_average_reward = {actuator: None for actuator in list(agents.keys())}
     dayli_reward_dict = {actuator_id: [] for actuator_id in list(agents.keys()) + ['experiment_day']}
     real_states = []
     recommended_states = []
@@ -65,7 +66,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             end_time = datetime.now()
             time_progress = (end_time - start_time).total_seconds()
             progress = 100 * (experimented_days / total_experimented_days)
-            print(f"\n{'-' * 100}")
+            print(f"\n{'-' * 150}")
             print(f'Day: {experimented_days}/{total_experimented_days} ({progress:.2f}%) | Timesteps: {t} '
                   f'| Runtime: {time_progress}s', end='\n')
             print(f'\nAvg Last Rewards:')
@@ -73,10 +74,12 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             dayli_reward_dict['experiment_day'] += (np.ones(len(list(experiment_day_rewards.values())[0]),
                                                             dtype=int) * experimented_days).tolist()
             for actuator_id in list(agents.keys()):
-                print(f'{actuator_id}: Cumulative avg reward: {agents[actuator_id].reward_avg} | '
-                      f'Day avg reward: {np.mean(experiment_day_rewards[actuator_id])} '
+                last_average_reward[actuator_id] = np.mean(experiment_day_rewards[actuator_id])
+                print(f'{actuator_id} => Day avg reward: {last_average_reward[actuator_id]} | '
+                      f'Cumulative avg reward: {agents[actuator_id].reward_avg} '
                       f'Param: {agents[actuator_id].action_selector.get_param()}')
                 dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
+                agents[actuator_id].action_selector.set_param(last_average_reward[actuator_id])
                 experiment_day_rewards[actuator_id] = []
             start_time = datetime.now()
         previous_date = current_dt.date()

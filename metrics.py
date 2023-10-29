@@ -28,6 +28,9 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
         y_step = 0.2
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
 
+    last_week_df = pd.DataFrame()
+    last_week_df['experiment_day'] = df.index
+
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
     j = 0
@@ -37,6 +40,7 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             plt.plot(values)
+            last_week_df[device] = values.values
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-10, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
@@ -48,7 +52,7 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    return fig
+    return fig, last_week_df
 
 
 def cumulative_average_reward(dataframe, rooms_dict):
@@ -145,13 +149,19 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
     accuracy_df = real_states_df[actuators_list].shift(-1, fill_value=99)[:-1] == recommended_states_df[actuators_list][
                                                                                   :-1]
     accuracy_df['experiment_day'] = real_states_df['experiment_day']
+    df = accuracy_df.groupby('experiment_day').mean()
+
+    last_week_df = pd.DataFrame()
+    last_week_df['experiment_day'] = df.index
 
     j = 0
     for y, room in enumerate(rooms_dict.keys()):
         for i, device in enumerate(rooms_dict[room]):
+            values = df[device]
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
-            accuracy_df.groupby('experiment_day')[device].mean().plot()
+            values.plot()
+            last_week_df[device] = values.values
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
@@ -163,7 +173,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    return fig
+    return fig, last_week_df
 
 
 def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict):

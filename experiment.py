@@ -1,18 +1,17 @@
-from collections import deque
 from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
 
-from parameters import SHOW_EVERY
 
 def experiment(historic, environment, agents, secs_to_rec=None):
     # Datetime variables
-    first_dt = historic['timestamp'].min()
-    last_dt = historic['timestamp'].max()
+    first_dt = historic['timestamp'].iloc[0]
+    last_dt = historic['timestamp'].iloc[-1]
+    penultimate_dt = historic['timestamp'].iloc[-2]
     current_dt = first_dt
     previous_date = current_dt.date()
-    total_experimented_days = (last_dt.date() - first_dt.date()).days
+    total_experimented_days = historic['timestamp'].dt.date.nunique()
 
     # Evaluation Metrics
     experiment_day_rewards = {actuator: [] for actuator in list(agents.keys())}
@@ -59,8 +58,10 @@ def experiment(historic, environment, agents, secs_to_rec=None):
         recommended_observation = environment.observation.copy()
         t += 1
 
-        if (previous_date < current_dt.date()) or (current_dt == last_dt):
+        if (previous_date < current_dt.date()) or (current_dt == penultimate_dt):
             experimented_days = (current_dt.date() - first_dt.date()).days
+            if current_dt == penultimate_dt:
+                experimented_days += 1
             end_time = datetime.now()
             time_progress = (end_time - start_time).total_seconds()
             progress = 100 * (experimented_days / total_experimented_days)

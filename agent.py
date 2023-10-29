@@ -6,7 +6,7 @@ import torch.nn.functional as F
 import numpy as np
 
 from components import DQN, ReplayBuffer
-from parameters import BUFFER_SIZE, BATCH_SIZE, LEARNING_RATE, UPDATE_EVERY, DISCOUNT, TAU, DEVICE
+from parameters import BUFFER_SIZE, LEARNING_RATE, UPDATE_EVERY, DISCOUNT, TAU, DEVICE, BATCH_SIZE
 
 class DQNAgent:
     def __init__(self, state_size, action_size, seed, action_selector):

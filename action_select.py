@@ -1,5 +1,6 @@
 import numpy as np
 import torch.nn.functional as F
+from parameters import DECAY_EVERY, EPSILON_DECAY, EPSILON_INIT, EPSILON_MIN, T
 
 class SoftmaxSelector:
     def __init__(self, action_size, T=1):
@@ -40,3 +41,12 @@ class EpsilonGreedySelector:
 
     def get_param(self):
         return self.epsilon
+
+
+def get_action_selector(action_selector_name, action_size):
+    if action_selector_name == 'softmax':
+        action_selector = SoftmaxSelector(action_size=action_size, T=T)
+    elif action_selector_name == 'epsilon-greedy':
+        action_selector = EpsilonGreedySelector(action_size=action_size, decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
+                              epsilon_decay=EPSILON_DECAY, epsilon_min=EPSILON_MIN)
+    return action_selector

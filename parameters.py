@@ -1,19 +1,28 @@
 import torch
 
+# Random Search
+ACTION_SELECTOR = 'softmax' #[softmax, epsilon-greedy, softmax e epsilon-greedy baseados am acertividade
+SECS_TO_REC = None # If None, the recommendations will be only reactives [None, 1, 60, 300]
+# 2 Algoritmos de AR
+
+
 LEARNING_RATE = 1e-4
 DISCOUNT = 0.9
-BUFFER_SIZE = 1000 #7 dias de buffer
-BATCH_SIZE = 10 #Valor anterior: 60
 TAU = 1e-3
-UPDATE_EVERY = 10 #Valor anterior: 60
-SHOW_EVERY = 1000 #Mostrar as métricas a cada n timesteps
-DECAY_EVERY = 10 #Epsilon decai a cada n timestemps
+DEVICE = 'cpu'
+INTERVAL_TIME_MINUTES = 10
+SINCOS = False
+
+# Dependent variables
+BUFFER_SIZE = 1000 if SECS_TO_REC is None else 7 * 86400 // SECS_TO_REC
+UPDATE_EVERY = 10 if SECS_TO_REC is None else 3600 // SECS_TO_REC
+BATCH_SIZE = 60 if SECS_TO_REC is None else 24 * 3600 // SECS_TO_REC
+
+# Epslon-greedy
 EPSILON_DECAY = 0.8
 EPSILON_INIT = 1
 EPSILON_MIN = 0
+DECAY_EVERY = 10 #Epsilon decai a cada n timestemps
 
-ACTION_SELECTOR = 'softmax'
-SECS_TO_REC = None # If None, the recommendations will be only reactives
-SINCOS = False
-INTERVAL_TIME_MINUTES = 10
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# Softmax
+T = 100

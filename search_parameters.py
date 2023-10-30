@@ -1,7 +1,5 @@
 import os
 from datetime import datetime
-
-from action_select import get_action_selector
 from agent import create_agents
 from environment import Environment
 from experiment import experiment
@@ -10,7 +8,7 @@ from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumu
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS
 
 
-def search_parameters(historic, actuators_list, rooms_actuators_dict):
+def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
     actuators_action_space = {actuator: historic[actuator].unique().tolist()
                               for actuator in historic[actuators_list].columns}
     i = 0

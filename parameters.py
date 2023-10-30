@@ -1,9 +1,7 @@
-import torch
-
 # Random Search
 ALGORITHMS = ['DQN']
 ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy']
-SECS_TO_REC = [None, 1, 60, 300]
+SECS_TO_REC = [None, 300, 60, 1]
 
 # Fix params
 LEARNING_RATE = 1e-4

@@ -11,7 +11,7 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from datetime import timedelta, datetime
+from datetime import timedelta
 
 
 def reward_per_day(dataframe, rooms_dict, mode='sum'):
@@ -52,6 +52,7 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.close('all')
     return fig, last_week_df
 
 
@@ -80,6 +81,7 @@ def cumulative_average_reward(dataframe, rooms_dict):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.close('all')
     return fig
 
 
@@ -131,6 +133,7 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.close('all')
     return fig
 
 
@@ -173,6 +176,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.close('all')
     return fig, last_week_df
 
 
@@ -211,4 +215,5 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.close('all')
     return fig

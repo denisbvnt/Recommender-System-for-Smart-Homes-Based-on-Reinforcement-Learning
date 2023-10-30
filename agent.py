@@ -1,11 +1,10 @@
-from collections import namedtuple, deque
 import torch
 import random
 import torch.nn as nn
 import numpy as np
 
 from action_select import get_action_selector
-from components import DQN, ReplayBuffer
+from tools import DQN, ReplayBuffer
 from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE
 
 class DQNAgent:

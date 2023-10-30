@@ -1,7 +1,7 @@
 from parameters import INTERVAL_TIME_MINUTES, SINCOS
 import pandas as pd
 from data_treatment import DataTreatment
-from search_parameters import search_parameters
+from search_parameters import parameters_searcher
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
                                                        ['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'],
                                                        drop=True)
 
-    search_parameters(historic=historic, actuators_list=actuators_list, rooms_actuators_dict=rooms_actuators_dict)
+    parameters_searcher(historic=historic, actuators_list=actuators_list, rooms_actuators_dict=rooms_actuators_dict)
 
 
 if __name__ == "__main__":

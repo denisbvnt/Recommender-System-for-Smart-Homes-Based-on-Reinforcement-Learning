@@ -83,7 +83,7 @@ def search_parameters(historic, actuators_list, rooms_actuators_dict):
 
                 # Parameters
                 info += (f'\nINFOS\n'
-                         f'RUNTIME: {(start_time - datetime.now()).total_seconds()} seconds')
+                         f'RUNTIME: {(datetime.now() - start_time).total_seconds()} seconds')
                 f = open(path + '/info.txt', 'w')
                 f.write(info)
                 f.close()

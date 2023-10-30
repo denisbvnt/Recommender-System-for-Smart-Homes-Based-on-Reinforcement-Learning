@@ -8,7 +8,8 @@ from tools import DQN, ReplayBuffer
 from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE
 
 class DQNAgent:
-    def __init__(self, state_size, action_size, seed, action_selector, buffer_size, batch_size, update_every):
+    def __init__(self, state_size, action_size, seed, action_selector, buffer_size, batch_size, update_every,
+                 experience_type):
         self.action_selector = action_selector
         self.state_size = state_size
         self.action_size = action_size
@@ -17,7 +18,7 @@ class DQNAgent:
         self.target_nn = DQN(state_size, action_size, seed).to(DEVICE)
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
         self.batch_size = batch_size
-        self.memory = ReplayBuffer(buffer_size, batch_size)
+        self.memory = ReplayBuffer(buffer_size, batch_size, experience_type)
         self.update_every = update_every
         self.timestep = 0
         self.reward_avg = 0
@@ -69,13 +70,15 @@ class DQNAgent:
             target_param.data.copy_(tau*local_param.data + (1-tau)*target_param.data)
 
 
-def create_agents(alg_name, action_selector_name, state_size, actuators_action_space, buffer_size, batch_size, update_every):
+def create_agents(alg_name, action_selector_name, state_size, actuators_action_space, buffer_size, batch_size,
+                  update_every, experience_type):
     if alg_name == 'DQN':
         agents = {
             actuator: DQNAgent(
                 state_size=state_size, action_size=len(action_space), seed=0,
                 action_selector=get_action_selector(action_selector_name, len(action_space)),
-                buffer_size=buffer_size, batch_size=batch_size, update_every=update_every
+                buffer_size=buffer_size, batch_size=batch_size, update_every=update_every,
+                experience_type=experience_type
             )
             for actuator, action_space in actuators_action_space.items()
         }

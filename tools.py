@@ -7,6 +7,7 @@ from torch import nn
 import torch.nn.functional as F
 from parameters import DEVICE
 
+
 class DQN(nn.Module):
     """Dense neural network class."""
     def __init__(self, state_size, action_size, seed, fc1_unit=64, fc2_unit=128, fc3_unit=64):
@@ -26,11 +27,12 @@ class DQN(nn.Module):
 
 class ReplayBuffer:
     """Experience replay buffer that samples uniformly."""
-    def __init__(self, buffer_size, batch_size, device='cpu'):
+    def __init__(self, buffer_size, batch_size, experience_type, device='cpu'):
         """Initializes the buffer."""
         self.buffer = deque(maxlen=buffer_size)
         self.batch_size = batch_size
         self.device = device
+        self.experience_type = experience_type
         self.experiences = namedtuple('Experience', field_names=['state',
                                                                'action',
                                                                'reward',
@@ -44,7 +46,10 @@ class ReplayBuffer:
         return len(self.buffer)
 
     def sample(self):
-        experiences = random.sample(self.buffer, k=self.batch_size)
+        if self.experience_type == 'random':
+            experiences = random.sample(self.buffer, k=self.batch_size)
+        elif self.experience_type == 'last':
+            experiences = self.buffer[-self.batch_size:].copy()
         states = torch.from_numpy(np.vstack([e.state for e in experiences if e is not None])).float().to(DEVICE)
         actions = torch.from_numpy(np.vstack([e.action for e in experiences if e is not None])).long().to(DEVICE)
         rewards = torch.from_numpy(np.vstack([e.reward for e in experiences if e is not None])).float().to(DEVICE)

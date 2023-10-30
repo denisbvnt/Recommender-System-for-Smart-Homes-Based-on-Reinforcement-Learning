@@ -1,7 +1,8 @@
 # Random Search
-ALGORITHMS = ['DQN']
-ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy']
-SECS_TO_REC = [None, 300, 60, 1]
+ALGORITHMS = ['DQN'] #Used algorithm
+ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
+SECS_TO_REC = [None] #Used recommendation type and time
+EXPERIENCE_TYPES = ['random'] #Used batch of experiences to train
 
 # Fix params
 LEARNING_RATE = 1e-4

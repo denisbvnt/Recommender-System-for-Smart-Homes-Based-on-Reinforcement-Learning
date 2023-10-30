@@ -86,8 +86,9 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     recommended_states_df = pd.DataFrame(recommended_states)
     dayli_reward_df = pd.DataFrame(dayli_reward_dict)
     real_states_df = pd.DataFrame(real_states)
-    print('\n')
+
     print('_' * 50)
     print('Experiment completed successfully!')
     print('_' * 50)
+    print('\n')
     return recommended_states_df, real_states_df, dayli_reward_df

@@ -11,13 +11,15 @@ from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYP
 
 def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
     start_time_experiment = datetime.now()
-    incremental_accuracy_dict = {}
-    incremental_sum_reward_dict = {}
-    incremental_mean_reward_dict = {}
+    general_accuracy_dict = {}
+    general_sum_reward_dict = {}
+    general_mean_reward_dict = {}
+    general_cumulative_mean_reward_dict = {}
+    general_cumulative_accuracy_dict = {}
     actuators_action_space = {actuator: historic[actuator].unique().tolist()
                               for actuator in historic[actuators_list].columns}
     i = 0
-    total_experiments = len(ALGORITHMS) * len(SECS_TO_REC) * len(ACTION_SELECTORS)
+    total_experiments = len(ALGORITHMS) * len(SECS_TO_REC) * len(ACTION_SELECTORS) * len(EXPERIENCE_TYPES)
     for algorithm in ALGORITHMS:
         for secs_to_rec in SECS_TO_REC:
             buffer_size = 1000 if secs_to_rec is None else 7 * 86400 // secs_to_rec
@@ -88,16 +90,20 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                     fig4.savefig(f'{run_path}/graphs/accuracy_per_day.png')
                     result_df3.to_csv(f'{run_path}/result_data/accuracy_per_day.csv', index=0)
 
-                    fig5 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict)
+                    fig5, result_df4 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict)
                     fig5.savefig(f'{run_path}/graphs/cumulative_average_accuracy.png')
 
-                    fig6 = cumulative_average_reward(rewards, rooms_actuators_dict)
+                    fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict)
                     fig6.savefig(f'{run_path}/graphs/cumulative_average_reward.png')
 
                     experiment_info = ' | '.join(info.split('PARAMETERS')[-1].split('\n'))
-                    incremental_sum_reward_dict = general_average(experiment_info, result_df1, incremental_sum_reward_dict)
-                    incremental_mean_reward_dict = general_average(experiment_info, result_df2, incremental_mean_reward_dict)
-                    incremental_accuracy_dict = general_average(experiment_info, result_df3, incremental_accuracy_dict)
+                    general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)
+                    general_mean_reward_dict = general_average(experiment_info, result_df2, general_mean_reward_dict)
+                    general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
+                    general_cumulative_mean_reward_dict = general_average(experiment_info, result_df4,
+                                                                          general_cumulative_mean_reward_dict)
+                    general_cumulative_accuracy_dict = general_average(experiment_info, result_df5,
+                                                                       general_cumulative_accuracy_dict)
 
                     # Parameters
                     info += (f'\nINFOS\n'
@@ -105,9 +111,13 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                     f = open(run_path + '/info.txt', 'w')
                     f.write(info)
                     f.close()
-    pd.DataFrame(incremental_sum_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/incremental_sum_reward.csv', index=0)
-    pd.DataFrame(incremental_mean_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/incremental_mean_reward.csv', index=0)
-    pd.DataFrame(incremental_accuracy_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/incremental_accuracy.csv', index=0)
+    pd.DataFrame(general_sum_reward_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_sum_reward.csv', index=0)
+    pd.DataFrame(general_mean_reward_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_mean_reward.csv', index=0)
+    pd.DataFrame(general_accuracy_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_accuracy.csv', index=0)
+    pd.DataFrame(general_cumulative_mean_reward_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
+    pd.DataFrame(general_cumulative_accuracy_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)

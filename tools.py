@@ -49,7 +49,7 @@ class ReplayBuffer:
         if self.experience_type == 'random':
             experiences = random.sample(self.buffer, k=self.batch_size)
         elif self.experience_type == 'last':
-            experiences = self.buffer[-self.batch_size:].copy()
+            experiences = list(self.buffer)[-self.batch_size:]
         states = torch.from_numpy(np.vstack([e.state for e in experiences if e is not None])).float().to(DEVICE)
         actions = torch.from_numpy(np.vstack([e.action for e in experiences if e is not None])).long().to(DEVICE)
         rewards = torch.from_numpy(np.vstack([e.reward for e in experiences if e is not None])).float().to(DEVICE)

@@ -11,10 +11,11 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from datetime import timedelta
+from data_treatment import time_to_interval
+from parameters import ROUTINE_CHANGE_IN_DAY
 
 
-def reward_per_day(dataframe, rooms_dict, mode='sum'):
+def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     if mode == 'sum':
         dayli_value_df = dataframe.groupby('experiment_day').sum()
         y_min = round(dayli_value_df.min().min(), -1)
@@ -37,9 +38,13 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             plt.plot(values)
+            if ROUTINE_CHANGE_IN_DAY is not None:
+                s = 'Mudança de rotina'
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=y_min, ymax=y_max,
+                                  colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
-                plt.text(x=-10, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
+                plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
                          horizontalalignment='right', verticalalignment='center')
                 plt.yticks(y_ticks)
             else:
@@ -48,11 +53,12 @@ def reward_per_day(dataframe, rooms_dict, mode='sum'):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.figlegend(handles=[line], loc='upper right')
     plt.close('all')
     return fig, dayli_value_df.reset_index()
 
 
-def cumulative_average_reward(dataframe, rooms_dict):
+def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
     actuators_list = [value for values in rooms_dict.values() for value in values]
     average_reward_df = pd.concat([dataframe[actuators_list].expanding().mean(), dataframe['experiment_day']], axis=1).groupby(
         'experiment_day').last()
@@ -66,9 +72,12 @@ def cumulative_average_reward(dataframe, rooms_dict):
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             plt.plot(values)
+            if ROUTINE_CHANGE_IN_DAY is not None:
+                s = 'Mudança de rotina'
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=-1, ymax=0, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
-                plt.text(x=-10, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
+                plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
                          horizontalalignment='right', verticalalignment='center')
                 plt.yticks(y_ticks)
             else:
@@ -77,20 +86,9 @@ def cumulative_average_reward(dataframe, rooms_dict):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.figlegend(handles=[line], loc='upper right')
     plt.close('all')
     return fig, average_reward_df.reset_index()
-
-
-def time_to_interval(datetime_list, delta_min):
-    time_interval = []
-    start = datetime_list[0]
-    end = start + timedelta(minutes=delta_min)
-    for dt in datetime_list:
-        if dt < start or dt >= end:
-            start = end
-            end = start + timedelta(minutes=delta_min)
-        time_interval.append(':'.join(f'{start.time()}'.split(':')[:-1]))
-    return time_interval
 
 
 def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd.DataFrame,
@@ -98,11 +96,9 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
 
     real_data = real_states_df.copy()
-    # real_data['timestamp'] = real_data['timestamp'].apply(lambda dt: datetime.strptime(dt, '%Y-%m-%d %H:%M:%S.%f'))
     real_data['time_interval'] = time_to_interval(real_data['timestamp'].copy(), delta_minutes)
     real_data['timestamp'] = real_states_df['timestamp'].copy()
     rec_data = recommended_states_df.copy()
-    # rec_data['timestamp'] = rec_data['timestamp'].apply(lambda dt: datetime.strptime(dt, '%Y-%m-%d %H:%M:%S.%f'))
     rec_data['time_interval'] = time_to_interval(rec_data['timestamp'].copy(), delta_minutes)
     rec_data['timestamp'] = recommended_states_df['timestamp'].copy()
 
@@ -112,28 +108,29 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
         for i, device in enumerate(rooms_dict[room]):
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
-            (real_data.groupby('time_interval').sum(numeric_only=True) / real_data.groupby('time_interval').count())[
-                device].plot(color='r', style=':', label='real')
-            (rec_data.groupby('time_interval').sum(numeric_only=True) / rec_data.groupby('time_interval').count())[
-                device].plot(color='b', style=':', label='recommendations')
+            graph = (real_data.groupby('time_interval').sum(numeric_only=True) / real_data.groupby('time_interval')\
+                     .count())[device].plot(color='r', style=':', label='real')
+            graph = (rec_data.groupby('time_interval').sum(numeric_only=True) / rec_data.groupby('time_interval')\
+                     .count())[device].plot(color='b', style=':', label='recommendations')
             if i == 0:
                 s = f'{str.upper(room)}'
-                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
                          verticalalignment='center')
                 plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
-                if y == 0:
-                    plt.legend(bbox_to_anchor=(0.3, 2))
             else:
                 plt.yticks([])
             plt.xlabel('')
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+        handles = graph.get_legend_handles_labels()[0]
+        labels = graph.get_legend_handles_labels()[1]
+    plt.figlegend(handles=handles, labels=labels, loc='upper right')
     plt.close('all')
     return fig
 
 
-def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
+def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
 
@@ -157,9 +154,12 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             values.plot()
+            if ROUTINE_CHANGE_IN_DAY is not None:
+                s = 'Mudança de rotina'
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
-                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
                          verticalalignment='center')
                 plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
             else:
@@ -168,11 +168,12 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.figlegend(handles=[line], loc='upper right')
     plt.close('all')
     return fig, dayli_value_df.reset_index()
 
 
-def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict):
+def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
 
@@ -196,9 +197,12 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             accuracy_df[device].plot()
+            if ROUTINE_CHANGE_IN_DAY is not None:
+                s = 'Mudança de rotina'
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='r', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
-                plt.text(x=-10, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
                          verticalalignment='center')
                 plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
             else:
@@ -207,6 +211,7 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
+    plt.figlegend(handles=[line], loc='upper right')
     plt.close('all')
     return fig, accuracy_df.reset_index()
 

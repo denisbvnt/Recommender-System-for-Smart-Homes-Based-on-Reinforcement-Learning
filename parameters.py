@@ -3,6 +3,10 @@ ALGORITHMS = ['DQN'] #Used algorithm
 ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
 SECS_TO_REC = [None] #Used recommendation type and time
 EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
+BUFFER_SIZE = 1000
+BATCH_SIZE = 100
+UPDATE_EVERY = 1
+
 
 # Fix params
 LEARNING_RATE = 1e-4
@@ -11,6 +15,7 @@ TAU = 1e-3
 DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = False
+ROUTINE_CHANGE_IN_DAY = 60
 
 # Epsilon-greedy or Reward-based-epsilon-greedy
 EPSILON_DECAY = 0.9

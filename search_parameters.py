@@ -6,7 +6,7 @@ from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
     cumulative_average_reward, general_average
-from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES
+from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_EVERY, BATCH_SIZE, BUFFER_SIZE
 
 
 def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
@@ -22,9 +22,9 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
     total_experiments = len(ALGORITHMS) * len(SECS_TO_REC) * len(ACTION_SELECTORS) * len(EXPERIENCE_TYPES)
     for algorithm in ALGORITHMS:
         for secs_to_rec in SECS_TO_REC:
-            buffer_size = 1000 if secs_to_rec is None else 7 * 86400 // secs_to_rec
-            update_every = 10 if secs_to_rec is None else 3600 // secs_to_rec
-            batch_size = 100 if secs_to_rec is None else 24 * 3600 // secs_to_rec
+            # buffer_size = 1000 if secs_to_rec is None else 7 * 86400 // secs_to_rec
+            # update_every = 10 if secs_to_rec is None else 3600 // secs_to_rec
+            # batch_size = 100 if secs_to_rec is None else 24 * 3600 // secs_to_rec
 
             for action_selector_name in ACTION_SELECTORS:
                 for experience_type in EXPERIENCE_TYPES:
@@ -44,11 +44,11 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                     env = Environment()
                     agents = create_agents(alg_name=algorithm, action_selector_name=action_selector_name,
                                            state_size=historic.drop('timestamp', axis=1).shape[1],
-                                           actuators_action_space=actuators_action_space, buffer_size=buffer_size,
-                                           batch_size=batch_size, update_every=update_every,
+                                           actuators_action_space=actuators_action_space, buffer_size=BUFFER_SIZE,
+                                           batch_size=BATCH_SIZE, update_every=UPDATE_EVERY,
                                            experience_type=experience_type)
                     # Run Experiment
-                    recommended_states, real_states, rewards = experiment(historic, env, agents, secs_to_rec)
+                    recommended_states, real_states, rewards, routine_change_day = experiment(historic, env, agents, secs_to_rec)
 
                     # Create dirs and files
                     path = 'results'
@@ -75,25 +75,25 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                         os.mkdir(run_path + '/graphs')
 
                     # Graphs and Metrics
-                    fig1, result_df1 = reward_per_day(rewards, rooms_actuators_dict, mode='sum')
+                    fig1, result_df1 = reward_per_day(rewards, rooms_actuators_dict, 'sum', routine_change_day)
                     fig1.savefig(f'{run_path}/graphs/reward_sum_per_day.png')
                     result_df1.to_csv(f'{run_path}/result_data/reward_sum_per_day.csv', index=0)
 
-                    fig2, result_df2 = reward_per_day(rewards, rooms_actuators_dict, mode='mean')
+                    fig2, result_df2 = reward_per_day(rewards, rooms_actuators_dict, 'mean', routine_change_day)
                     fig2.savefig(f'{run_path}/graphs/reward_mean_per_day.png')
                     result_df2.to_csv(f'{run_path}/result_data/reward_mean_per_day.csv', index=0)
 
                     fig3 = average_trend_states(real_states, recommended_states, rooms_actuators_dict, 30)
                     fig3.savefig(f'{run_path}/graphs/average_trend_states.png')
 
-                    fig4, result_df3 = accuracy_per_day(real_states, recommended_states, rooms_actuators_dict)
+                    fig4, result_df3 = accuracy_per_day(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
                     fig4.savefig(f'{run_path}/graphs/accuracy_per_day.png')
                     result_df3.to_csv(f'{run_path}/result_data/accuracy_per_day.csv', index=0)
 
-                    fig5, result_df4 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict)
+                    fig5, result_df4 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
                     fig5.savefig(f'{run_path}/graphs/cumulative_average_accuracy.png')
 
-                    fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict)
+                    fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict, routine_change_day)
                     fig6.savefig(f'{run_path}/graphs/cumulative_average_reward.png')
 
                     experiment_info = ' | '.join(info.split('PARAMETERS')[-1].split('\n'))

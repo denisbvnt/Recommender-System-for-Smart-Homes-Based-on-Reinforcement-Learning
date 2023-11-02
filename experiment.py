@@ -86,9 +86,11 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                 last_average_reward[actuator_id] = np.mean(experiment_day_rewards[actuator_id])
                 print(f'{actuator_id} => Day avg reward: {last_average_reward[actuator_id]} | '
                       f'Cumulative avg reward: {agents[actuator_id].reward_avg} '
-                      f'Param: {agents[actuator_id].action_selector.get_param()}')
+                      f'Param: {agents[actuator_id].action_selector.get_param()} | '
+                      f'Up freq: {agents[actuator_id].update_frequence}')
                 dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
                 agents[actuator_id].action_selector.set_param(last_average_reward[actuator_id])
+                agents[actuator_id].set_update_frequence(last_average_reward[actuator_id])
                 experiment_day_rewards[actuator_id] = []
             start_time = datetime.now()
         previous_date = current_dt.date()

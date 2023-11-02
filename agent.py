@@ -5,11 +5,11 @@ import numpy as np
 
 from action_select import get_action_selector
 from tools import DQN, ReplayBuffer
-from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE
+from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE
+
 
 class DQNAgent:
-    def __init__(self, state_size, action_size, seed, action_selector, buffer_size, batch_size, update_every,
-                 experience_type):
+    def __init__(self, state_size, action_size, seed, action_selector, experience_type, update_mode):
         self.action_selector = action_selector
         self.state_size = state_size
         self.action_size = action_size
@@ -17,9 +17,10 @@ class DQNAgent:
         self.local_nn = DQN(state_size, action_size, seed).to(DEVICE)
         self.target_nn = DQN(state_size, action_size, seed).to(DEVICE)
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
-        self.batch_size = batch_size
-        self.memory = ReplayBuffer(buffer_size, batch_size, experience_type)
-        self.update_every = update_every
+        self.batch_size = BATCH_SIZE
+        self.memory = ReplayBuffer(BUFFER_SIZE, BATCH_SIZE, experience_type)
+        self.update_mode = UPDATE_MODE
+        self.update_frequence = UPDATE_FREQUENCE_MAX
         self.timestep = 0
         self.reward_avg = 0
 
@@ -30,9 +31,9 @@ class DQNAgent:
         self.memory.add(state, action, reward, next_state)
         self.timestep += 1
 
-        self.reward_avg += (1/(self.timestep)) * (reward - self.reward_avg)
+        self.reward_avg += (1 / self.timestep) * (reward - self.reward_avg)
 
-        if self.timestep % self.update_every == 0:
+        if self.timestep % self.update_frequence == 0:
             if len(self.memory) > self.batch_size:
                 experiences = self.memory.sample()
                 self.learn(experiences)
@@ -65,20 +66,23 @@ class DQNAgent:
         self.optimizer.step()
         self.soft_update(TAU)
 
+    def set_update_frequence(self, avg_reward):
+        # Variation between 1 and 10
+        if self.update_mode == 'dynamic':
+            self.update_frequence = int(max(1, round(((self.update_frequence**(1/2)) * (1 - abs(avg_reward)))**2)))
+
     def soft_update(self, tau):
         for target_param, local_param in zip(self.target_nn.parameters(), self.local_nn.parameters()):
             target_param.data.copy_(tau*local_param.data + (1-tau)*target_param.data)
 
 
-def create_agents(alg_name, action_selector_name, state_size, actuators_action_space, buffer_size, batch_size,
-                  update_every, experience_type):
+def create_agents(alg_name, action_selector_name, state_size, actuators_action_space, experience_type, update_mode):
     if alg_name == 'DQN':
         agents = {
             actuator: DQNAgent(
                 state_size=state_size, action_size=len(action_space), seed=0,
                 action_selector=get_action_selector(action_selector_name, len(action_space)),
-                buffer_size=buffer_size, batch_size=batch_size, update_every=update_every,
-                experience_type=experience_type
+                experience_type=experience_type, update_mode=update_mode
             )
             for actuator, action_space in actuators_action_space.items()
         }

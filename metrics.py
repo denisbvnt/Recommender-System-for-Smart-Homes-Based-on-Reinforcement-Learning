@@ -39,7 +39,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
             plt.title(f'{device}')
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
-                s = 'Mudança de rotina'
+                s = 'Routine change'
                 line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=y_min, ymax=y_max,
                                   colors='red', label=s)
             if i == 0:
@@ -53,7 +53,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    plt.figlegend(handles=[line], loc='upper right')
+    plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
     return fig, dayli_value_df.reset_index()
 
@@ -73,7 +73,7 @@ def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
             plt.title(f'{device}')
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
-                s = 'Mudança de rotina'
+                s = 'Routine change'
                 line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=-1, ymax=0, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
@@ -86,7 +86,7 @@ def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    plt.figlegend(handles=[line], loc='upper right')
+    plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
     return fig, average_reward_df.reset_index()
 
@@ -125,7 +125,7 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
         j += graph_max_lenght
         handles = graph.get_legend_handles_labels()[0]
         labels = graph.get_legend_handles_labels()[1]
-    plt.figlegend(handles=handles, labels=labels, loc='upper right')
+    plt.figlegend(handles=handles, labels=labels, loc='upper right', fontsize=14)
     plt.close('all')
     return fig
 
@@ -155,7 +155,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
             plt.title(f'{device}')
             values.plot()
             if ROUTINE_CHANGE_IN_DAY is not None:
-                s = 'Mudança de rotina'
+                s = 'Routine change'
                 line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
@@ -168,7 +168,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    plt.figlegend(handles=[line], loc='upper right')
+    plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
     return fig, dayli_value_df.reset_index()
 
@@ -198,7 +198,7 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             plt.title(f'{device}')
             accuracy_df[device].plot()
             if ROUTINE_CHANGE_IN_DAY is not None:
-                s = 'Mudança de rotina'
+                s = 'Routine change'
                 line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='r', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
@@ -211,7 +211,7 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             plt.tight_layout()
         plt.subplots_adjust(wspace=.0)
         j += graph_max_lenght
-    plt.figlegend(handles=[line], loc='upper right')
+    plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
     return fig, accuracy_df.reset_index()
 

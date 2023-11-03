@@ -17,14 +17,14 @@ from parameters import ROUTINE_CHANGE_IN_DAY
 
 def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     if mode == 'sum':
-        dayli_value_df = dataframe.groupby('experiment_day').sum()
-        y_min = round(dayli_value_df.min().min(), -1)
+        daily_value_df = dataframe.groupby('experiment_day').sum()
+        y_min = round(daily_value_df.min().min(), -1)
         y_max = 0.1
         y_step = int((y_max - y_min) / 5)
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
     elif mode == 'mean':
-        dayli_value_df = dataframe.groupby('experiment_day').mean()
-        y_min = round(dayli_value_df.min().min(), 1)
+        daily_value_df = dataframe.groupby('experiment_day').mean()
+        y_min = round(daily_value_df.min().min(), 1)
         y_max = 0.1
         y_step = 0.2
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
@@ -34,7 +34,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     j = 0
     for y, room in enumerate(rooms_dict.keys()):
         for i, device in enumerate(rooms_dict[room]):
-            values = dayli_value_df[device]
+            values = daily_value_df[device]
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             plt.plot(values)
@@ -55,7 +55,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
         j += graph_max_lenght
     plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
-    return fig, dayli_value_df.reset_index()
+    return fig, daily_value_df.reset_index()
 
 
 def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
@@ -145,12 +145,12 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
     accuracy_df = real_states_df[actuators_list].shift(-1, fill_value=99)[:-1] == recommended_states_df[actuators_list][
                                                                                   :-1]
     accuracy_df['experiment_day'] = real_states_df['experiment_day']
-    dayli_value_df = accuracy_df.groupby('experiment_day').mean()
+    daily_value_df = accuracy_df.groupby('experiment_day').mean()
 
     j = 0
     for y, room in enumerate(rooms_dict.keys()):
         for i, device in enumerate(rooms_dict[room]):
-            values = dayli_value_df[device]
+            values = daily_value_df[device]
             plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
             plt.title(f'{device}')
             values.plot()
@@ -170,7 +170,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
         j += graph_max_lenght
     plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
-    return fig, dayli_value_df.reset_index()
+    return fig, daily_value_df.reset_index()
 
 
 def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
@@ -216,10 +216,10 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
     return fig, accuracy_df.reset_index()
 
 
-def general_average(experiment_info, dayli_value_df, general_dict={}):
+def general_average(experiment_info, daily_value_df, general_dict={}):
     if len(general_dict) == 0:
-        general_dict['experiment_day'] = dayli_value_df['experiment_day'].values.tolist()
-    df = dayli_value_df.copy()
+        general_dict['experiment_day'] = daily_value_df['experiment_day'].values.tolist()
+    df = daily_value_df.copy()
     df.set_index('experiment_day', inplace=True)
     general_dict[experiment_info] = df.mean(axis=1).values.tolist()
     return general_dict

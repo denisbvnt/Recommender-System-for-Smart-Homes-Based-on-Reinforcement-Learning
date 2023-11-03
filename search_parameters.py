@@ -98,9 +98,9 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                         general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)
                         general_mean_reward_dict = general_average(experiment_info, result_df2, general_mean_reward_dict)
                         general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
-                        general_cumulative_mean_reward_dict = general_average(experiment_info, result_df4,
+                        general_cumulative_mean_reward_dict = general_average(experiment_info, result_df5,
                                                                               general_cumulative_mean_reward_dict)
-                        general_cumulative_accuracy_dict = general_average(experiment_info, result_df5,
+                        general_cumulative_accuracy_dict = general_average(experiment_info, result_df4,
                                                                            general_cumulative_accuracy_dict)
 
                         # Parameters

@@ -91,45 +91,6 @@ def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
     return fig, average_reward_df.reset_index()
 
 
-def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd.DataFrame,
-                         rooms_dict: dict, delta_minutes: int = 10):
-    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
-
-    real_data = real_states_df.copy()
-    real_data['time_interval'] = time_to_interval(real_data['timestamp'].copy(), delta_minutes)
-    real_data['timestamp'] = real_states_df['timestamp'].copy()
-    rec_data = recommended_states_df.copy()
-    rec_data['time_interval'] = time_to_interval(rec_data['timestamp'].copy(), delta_minutes)
-    rec_data['timestamp'] = recommended_states_df['timestamp'].copy()
-
-    j = 0
-    fig = plt.figure(figsize=(4 * graph_max_lenght, 1.8 * len(rooms_dict)))
-    for y, room in enumerate(rooms_dict.keys()):
-        for i, device in enumerate(rooms_dict[room]):
-            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
-            plt.title(f'{device}')
-            graph = (real_data.groupby('time_interval').sum(numeric_only=True) / real_data.groupby('time_interval')\
-                     .count())[device].plot(color='r', style=':', label='real')
-            graph = (rec_data.groupby('time_interval').sum(numeric_only=True) / rec_data.groupby('time_interval')\
-                     .count())[device].plot(color='b', style=':', label='recommendations')
-            if i == 0:
-                s = f'{str.upper(room)}'
-                plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
-                         verticalalignment='center')
-                plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
-            else:
-                plt.yticks([])
-            plt.xlabel('')
-            plt.tight_layout()
-        plt.subplots_adjust(wspace=.0)
-        j += graph_max_lenght
-        handles = graph.get_legend_handles_labels()[0]
-        labels = graph.get_legend_handles_labels()[1]
-    plt.figlegend(handles=handles, labels=labels, loc='upper right', fontsize=14)
-    plt.close('all')
-    return fig
-
-
 def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
@@ -214,6 +175,46 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
     plt.figlegend(handles=[line], loc='upper right', fontsize=14)
     plt.close('all')
     return fig, accuracy_df.reset_index()
+
+
+def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd.DataFrame,
+                         rooms_dict: dict, delta_minutes: int = 10):
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+
+    real_data = real_states_df.copy()
+    real_data['time_interval'] = time_to_interval(real_data['timestamp'].copy(), delta_minutes)
+    real_data['timestamp'] = real_states_df['timestamp'].copy()
+    rec_data = recommended_states_df.copy()
+    rec_data['time_interval'] = time_to_interval(rec_data['timestamp'].copy(), delta_minutes)
+    rec_data['timestamp'] = recommended_states_df['timestamp'].copy()
+
+    j = 0
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 1.8 * len(rooms_dict)))
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            graph = real_data.groupby('time_interval').mean()[device].plot(
+                    color='r', style=':', label='Real')
+            graph = rec_data.groupby('time_interval').mean()[device].plot(
+                color='b', style=':', label='Recommendations')
+
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
+                         verticalalignment='center')
+                plt.yticks([0, 0.25, 0.5, 0.75, 1.001])
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+        handles = graph.get_legend_handles_labels()[0]
+        labels = graph.get_legend_handles_labels()[1]
+    plt.figlegend(handles=handles, labels=labels, loc='upper right', fontsize=14)
+    plt.close('all')
+    return fig
 
 
 def general_average(experiment_info, daily_value_df, general_dict={}):

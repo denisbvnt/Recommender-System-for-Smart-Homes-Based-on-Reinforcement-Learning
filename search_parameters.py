@@ -5,7 +5,7 @@ from agent import create_agents
 from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
-    cumulative_average_reward, general_average
+    cumulative_average_reward, general_average, cumulative_sum_reward
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE
 
 
@@ -94,6 +94,9 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                         fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict, routine_change_day)
                         fig6.savefig(f'{run_path}/graphs/cumulative_average_reward.png')
 
+                        fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict, routine_change_day)
+                        fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
+
                         experiment_info = ' | '.join(info.split('PARAMETERS')[-1].split('\n'))
                         general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)
                         general_mean_reward_dict = general_average(experiment_info, result_df2, general_mean_reward_dict)
@@ -102,6 +105,8 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
                                                                               general_cumulative_mean_reward_dict)
                         general_cumulative_accuracy_dict = general_average(experiment_info, result_df4,
                                                                            general_cumulative_accuracy_dict)
+                        general_cumulative_reward_dict = general_average(experiment_info, result_df6,
+                                                                           general_cumulative_reward_dict)
 
                         # Parameters
                         info += (f'\nINFOS\n'
@@ -119,3 +124,5 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
         f'{experiment_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
     pd.DataFrame(general_cumulative_accuracy_dict).to_csv(
         f'{experiment_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)
+    pd.DataFrame(general_cumulative_reward_dict).to_csv(
+        f'{experiment_path}/experiment_general_results/general_cumulative_reward.csv', index=0)

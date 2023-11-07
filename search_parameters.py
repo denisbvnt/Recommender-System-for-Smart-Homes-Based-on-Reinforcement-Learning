@@ -16,6 +16,7 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict):
     general_mean_reward_dict = {}
     general_cumulative_mean_reward_dict = {}
     general_cumulative_accuracy_dict = {}
+    general_cumulative_reward_dict = {}
     actuators_action_space = {actuator: historic[actuator].unique().tolist()
                               for actuator in historic[actuators_list].columns}
     i = 0

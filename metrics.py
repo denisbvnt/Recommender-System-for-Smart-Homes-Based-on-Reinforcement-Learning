@@ -24,7 +24,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
     elif mode == 'mean':
         daily_value_df = dataframe.groupby('experiment_day').mean()
-        y_min = round(daily_value_df.min().min(), 1)
+        y_min = -1
         y_max = 0.1
         y_step = 0.2
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
@@ -95,7 +95,7 @@ def cumulative_sum_reward(dataframe, rooms_dict, routine_change_day):
     actuators_list = [value for values in rooms_dict.values() for value in values]
     average_reward_df = pd.concat([dataframe[actuators_list].cumsum(), dataframe['experiment_day']], axis=1).groupby(
         'experiment_day').last()
-    y_min = round(dataframe.min().min(), -1)
+    y_min = round(average_reward_df.min().min(), -1)
     y_max = 0.1
     y_step = int((y_max - y_min) / 5)
     y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
@@ -111,7 +111,7 @@ def cumulative_sum_reward(dataframe, rooms_dict, routine_change_day):
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=-1, ymax=0, colors='red', label=s)
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=y_min, ymax=y_max, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,

@@ -1,5 +1,5 @@
 # Random Search
-ALGORITHMS = ['DQN'] #Used algorithm
+ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
 ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
 SECS_TO_REC = [None] #Used recommendation type and time
 EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train

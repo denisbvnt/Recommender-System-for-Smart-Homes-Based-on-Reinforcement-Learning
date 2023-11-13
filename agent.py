@@ -3,6 +3,9 @@ import random
 import torch.nn as nn
 import numpy as np
 
+from copy import deepcopy
+from torch.autograd import Variable
+
 from action_select import get_action_selector
 from tools import DQN, ReplayBuffer
 from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE
@@ -63,9 +66,6 @@ class DQNAgent:
             max_next_qs = self.target_nn(next_states).detach().max(1)[0].unsqueeze(1)
 
         target = rewards + DISCOUNT * max_next_qs
-        print('+' * 100)
-        print(target)
-        print('+' * 100)
         loss = loss_function(qs, target)
         self.optimizer.zero_grad()
         loss.backward(retain_graph=True)
@@ -94,6 +94,7 @@ class DifferentialSemigradientNstepSarsa:
         self.action_size = action_size
         self.seed = random.seed(seed)
         self.local_nn = DQN(state_size, action_size, seed).to(DEVICE)
+        self.update_frequence = None
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
         self.memory = ReplayBuffer(buffer_size=self.n, batch_size=self.n, experience_type='last')
         self.timestep = 0
@@ -102,8 +103,8 @@ class DifferentialSemigradientNstepSarsa:
     def step(self, state, action, reward, next_state):
         self.memory.add(state, action, reward, next_state)
         self.timestep += 1
-        self.T = self.timestep - self.n + 1
-        if self.T >= 0:
+        T = self.timestep - self.n + 1
+        if T >= 0:
             experiences = self.memory.sample()
             self.learn(experiences)
 
@@ -120,54 +121,44 @@ class DifferentialSemigradientNstepSarsa:
     def learn(self, experiences):
         states, actions, rewards, _ = experiences
         loss_function = nn.MSELoss()
+
+        self.local_nn.train()
+        q = self.local_nn(states[-1])[actions[-1]]
+
         self.local_nn.eval()
         with torch.no_grad():
-            qs = self.local_nn(states).gather(1, actions)
+            q_tpn = q.clone().detach().requires_grad_(False)
+            q_t = self.local_nn(states[0])[actions[0]]
+            G = sum([(reward - self.reward_avg) for reward in rewards])
+            delta = G + q_tpn - q_t
+
         self.local_nn.train()
-        delta = sum([(reward - self.reward_avg) + qs[-1] - qs[0] for reward in rewards])
         self.reward_avg += (1 / self.timestep) * delta
-        loss = loss_function(qs, delta)
+        loss = loss_function(q, delta)
         self.optimizer.zero_grad()
         loss.backward(retain_graph=True)
         self.optimizer.step()
 
+    def set_update_frequence(self, avg_reward):
+        pass
 
 
-
-
-
-# DQL
-# params = {
-#     'action_selector_name': None,
-#     'state_size': None,
-#     'actuator_action_space': None,
-#     'experience_type': None,
-#     'update_mode': None
-# }
-
-#DSGSARSA
-# params = {
-#     'n': None,
-#     'action_selector_name': None,
-#     'state_size': None,
-#     'actuator_action_space': None
-# }
-
-def create_agents(alg_name, action_selector_name, state_size, actuators_action_space, experience_type, update_mode):
+def create_agents(alg_name, state_size, actuators_action_space, **params):
     if alg_name == 'DQN':
         agents = {
             actuator: DQNAgent(
-                state_size=state_size, action_size=len(action_space), seed=0,
-                action_selector=get_action_selector(action_selector_name, len(action_space)),
-                experience_type=experience_type, update_mode=update_mode
+                state_size=state_size, action_size=len(action_space), seed=params['seed'],
+                action_selector=get_action_selector(params['action_selector_name'], len(action_space)),
+                experience_type=params['experience_type'], update_mode=params['update_mode']
             )
             for actuator, action_space in actuators_action_space.items()
         }
     elif alg_name == 'Differential Semi-gradient n-step SARSA':
         agents = {
             actuator: DifferentialSemigradientNstepSarsa(
-                n=5, state_size=state_size, action_size=len(action_space), seed=0,
-                action_selector=get_action_selector(action_selector_name, len(action_space))
+                n=params['n'], state_size=state_size, action_size=len(action_space),
+                seed=params['seed'],
+                action_selector=get_action_selector(params['action_selector_name'], len(action_space))
             )
             for actuator, action_space in actuators_action_space.items()
         }

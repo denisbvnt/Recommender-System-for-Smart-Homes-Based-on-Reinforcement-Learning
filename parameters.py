@@ -1,12 +1,18 @@
 # Random Search
-ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
+# Global
+ALGORITHMS = ['Differential Semi-gradient n-step SARSA', 'DQN'] #Used algorithm
 ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
-SECS_TO_REC = [None] #Used recommendation type and time
+SECS_TO_REC = None #Used recommendation type and time
+
+# Only DQN
 EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
 UPDATE_MODE = ['fix', 'dynamic']
 UPDATE_FREQUENCE_MAX = 10
+
+# Only Differential Semi-gradient n-step SARSA
+N = [10, 50, 100]
 
 
 # Fix params
@@ -17,6 +23,7 @@ DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = False
 ROUTINE_CHANGE_IN_DAY = 60
+
 
 # Epsilon-greedy or Reward-based-epsilon-greedy
 EPSILON_DECAY = 0.9

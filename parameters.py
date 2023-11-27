@@ -1,6 +1,6 @@
 # Random Search
 # Global
-ALGORITHMS = ['Differential Semi-gradient n-step SARSA', 'DQN'] #Used algorithm
+ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
 ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
@@ -12,7 +12,7 @@ UPDATE_MODE = ['fix', 'dynamic']
 UPDATE_FREQUENCE_MAX = 10
 
 # Only Differential Semi-gradient n-step SARSA
-N = [10, 50, 100]
+N = [1, 2, 3, 5]
 
 
 # Fix params

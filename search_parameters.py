@@ -57,24 +57,24 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             if path not in os.listdir():
                 os.mkdir(path)
 
-            dir_name = experiment_path
-            if dir_name not in os.listdir(path):
-                experiment_path = path + '/' + dir_name
-                os.mkdir(experiment_path)
+            principal_path = path + '/' + experiment_path
+            if experiment_path not in os.listdir(path):
+                os.mkdir(principal_path)
 
-            if dataset_name not in os.listdir(experiment_path):
-                experiment_path = '/'.join([experiment_path, dataset_name])
-                os.mkdir(experiment_path)
 
-            if 'experiment_general_results' not in os.listdir(experiment_path):
-                os.mkdir(experiment_path + '/experiment_general_results')
+            if dataset_name not in os.listdir(principal_path):
+                os.mkdir('/'.join([principal_path, dataset_name]))
+            principal_path = '/'.join([principal_path, dataset_name])
 
-            if algorithm not in os.listdir(experiment_path):
-                os.mkdir(experiment_path + f'/{algorithm}')
+            if 'experiment_general_results' not in os.listdir(principal_path):
+                os.mkdir(principal_path + '/experiment_general_results')
+
+            if algorithm not in os.listdir(principal_path):
+                os.mkdir(principal_path + f'/{algorithm}')
 
             sub_dir_name = 'parameter_combination_' + str(i)
-            if sub_dir_name not in os.listdir(experiment_path):
-                run_path = '/'.join([experiment_path, algorithm, sub_dir_name])
+            run_path = '/'.join([principal_path, algorithm, sub_dir_name])
+            if sub_dir_name not in os.listdir(principal_path):
                 os.mkdir(run_path)
 
             if 'result_data' not in os.listdir(run_path):
@@ -92,8 +92,10 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             fig2.savefig(f'{run_path}/graphs/reward_mean_per_day.png')
             result_df2.to_csv(f'{run_path}/result_data/reward_mean_per_day.csv', index=0)
 
-            fig3 = average_trend_states(real_states, recommended_states, rooms_actuators_dict, 30)
+            fig3, real_data, rec_data = average_trend_states(real_states, recommended_states, rooms_actuators_dict, 30)
             fig3.savefig(f'{run_path}/graphs/average_trend_states.png')
+            real_data.to_csv(f'{run_path}/result_data/real_data.csv', index=0)
+            rec_data.to_csv(f'{run_path}/result_data/rec_data.csv', index=0)
 
             fig4, result_df3 = accuracy_per_day(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
             fig4.savefig(f'{run_path}/graphs/accuracy_per_day.png')
@@ -126,14 +128,14 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             f.write(info)
             f.close()
     pd.DataFrame(general_sum_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_sum_reward.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_sum_reward.csv', index=0)
     pd.DataFrame(general_mean_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_mean_reward.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_mean_reward.csv', index=0)
     pd.DataFrame(general_accuracy_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_accuracy.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_accuracy.csv', index=0)
     pd.DataFrame(general_cumulative_mean_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
     pd.DataFrame(general_cumulative_accuracy_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)
     pd.DataFrame(general_cumulative_reward_dict).to_csv(
-        f'{experiment_path}/experiment_general_results/general_cumulative_reward.csv', index=0)
+        f'{principal_path}/experiment_general_results/general_cumulative_reward.csv', index=0)

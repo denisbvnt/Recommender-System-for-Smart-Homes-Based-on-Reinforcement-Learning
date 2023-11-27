@@ -251,7 +251,7 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
         labels = graph.get_legend_handles_labels()[1]
     plt.figlegend(handles=handles, labels=labels, loc='upper right', fontsize=14)
     plt.close('all')
-    return fig
+    return fig, real_data, rec_data
 
 
 def general_average(experiment_info, daily_value_df, general_dict={}):

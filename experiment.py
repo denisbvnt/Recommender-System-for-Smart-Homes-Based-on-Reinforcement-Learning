@@ -25,6 +25,10 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     dayli_reward_dict = {actuator_id: [] for actuator_id in list(agents.keys()) + ['experiment_day']}
     real_states = []
     recommended_states = []
+    user_interaction_counter = {exp_day: {actuator: 0 for actuator in list(agents.keys())}
+                                for exp_day in range(1, total_experimented_days+1)}
+
+    last_state = None
 
     actions = {actuator: None for actuator in list(agents.keys())}
     agents_recommended_state = {actuator: None for actuator in list(agents.keys())}
@@ -32,6 +36,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     # Initial variables
     observation_keys = historic.drop('timestamp', axis=1).columns
     start_time = datetime.now()
+    experimented_days = 0
     t = 0
     i = 0
     # Experiment loop
@@ -57,6 +62,10 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             environment.activated_actuator = actuator_id
             if t > 0:
                 reward = environment.get_reward(recommended_observation)
+
+                if reward < 0 and experimented_days < total_experimented_days:
+                    user_interaction_counter[experimented_days + 1][actuator_id] += 1
+
                 experiment_day_rewards[actuator_id].append(reward)
                 agents[actuator_id].step(last_state, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
@@ -87,7 +96,8 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                 print(f'{actuator_id} => Day avg reward: {last_average_reward[actuator_id]} | '
                       f'Cumulative avg reward: {float(agents[actuator_id].reward_avg)} '
                       f'Param: {agents[actuator_id].action_selector.get_param()} | '
-                      f'Up freq: {agents[actuator_id].update_frequence}')
+                      f'Up freq: {agents[actuator_id].update_frequence} | '
+                      f'UI: {user_interaction_counter[experimented_days][actuator_id]}')
                 dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
                 agents[actuator_id].action_selector.set_param(last_average_reward[actuator_id])
                 agents[actuator_id].set_update_frequence(last_average_reward[actuator_id])
@@ -97,9 +107,11 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     recommended_states_df = pd.DataFrame(recommended_states)
     dayli_reward_df = pd.DataFrame(dayli_reward_dict)
     real_states_df = pd.DataFrame(real_states)
+    user_interaction_counter_df = (pd.DataFrame.from_dict(user_interaction_counter, orient='index', ).reset_index()
+                                   .rename(columns={'index':'experiment_day'}))
 
     print('_' * 50)
     print('Experiment completed successfully!')
     print('_' * 50)
     print('\n')
-    return recommended_states_df, real_states_df, dayli_reward_df, routine_change_experimented_day
+    return recommended_states_df, real_states_df, dayli_reward_df, routine_change_experimented_day, user_interaction_counter_df

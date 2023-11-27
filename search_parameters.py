@@ -6,7 +6,7 @@ from agent import create_agents
 from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
-    cumulative_average_reward, general_average, cumulative_sum_reward
+    cumulative_average_reward, general_average, cumulative_sum_reward, dayli_user_interaction
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N
 
 
@@ -50,7 +50,8 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                                    actuators_action_space=actuators_action_space, **current_params)
             # Run Experiment
-            recommended_states, real_states, rewards, routine_change_day = experiment(historic, env, agents, SECS_TO_REC)
+            (recommended_states, real_states, rewards, routine_change_day,
+             user_interaction_counter_df) = experiment(historic, env, agents, SECS_TO_REC)
 
             # Create dirs and files
             path = 'results'
@@ -109,6 +110,10 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
 
             fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict, routine_change_day)
             fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
+
+            user_interaction_counter_df.to_csv(f'{run_path}/result_data/dayli_user_interactions.csv', index=0)
+            fig8 = dayli_user_interaction(user_interaction_counter_df, rooms_actuators_dict, routine_change_day)
+            fig8.savefig(f'{run_path}/graphs/dayli_user_interactions.png')
 
             experiment_info = '|'.join([f'alg:{algorithm}'] + [str(f'{key}:{value}') for key, value in current_params.items()])
             general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)

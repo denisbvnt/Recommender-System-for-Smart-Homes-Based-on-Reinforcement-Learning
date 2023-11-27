@@ -58,6 +58,36 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     return fig, daily_value_df.reset_index()
 
 
+def dayli_user_interaction(dataframe, rooms_dict, routine_change_day):
+    y_max = round(dataframe.max().max(), -1)
+    y_ticks = list(np.arange(start=0, stop=y_max+1, step=y_max//5))
+    graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
+    fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
+    j = 0
+    for y, room in enumerate(rooms_dict.keys()):
+        for i, device in enumerate(rooms_dict[room]):
+            values = dataframe[device]
+            plt.subplot(len(rooms_dict), graph_max_lenght, j + (i + 1))
+            plt.title(f'{device}')
+            plt.plot(values)
+            plt.yticks(y_ticks)
+            if ROUTINE_CHANGE_IN_DAY is not None:
+                s = 'Routine change'
+                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=y_max, colors='red', label=s)
+            if i == 0:
+                s = f'{str.upper(room)}'
+                plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
+                         horizontalalignment='right', verticalalignment='center')
+            else:
+                plt.yticks([])
+            plt.xlabel('')
+            plt.tight_layout()
+        plt.subplots_adjust(wspace=.0)
+        j += graph_max_lenght
+    plt.figlegend(handles=[line], loc='upper right', fontsize=14)
+    plt.close('all')
+    return fig
+
 def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
     actuators_list = [value for values in rooms_dict.values() for value in values]
     average_reward_df = pd.concat([dataframe[actuators_list].expanding().mean(), dataframe['experiment_day']], axis=1).groupby(

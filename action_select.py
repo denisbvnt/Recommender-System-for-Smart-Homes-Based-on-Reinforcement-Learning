@@ -20,7 +20,7 @@ class SoftmaxSelector:
         pass
 
 
-class EpsilonGreedySelector:
+class DecayingEpsilonGreedySelector:
     def __init__(self, action_size, decay_every, epsilon_decay=0.9, epsilon_init=1, epsilon_min=0):
         self.epsilon = epsilon_init
         self.action_size = action_size
@@ -97,7 +97,7 @@ def get_action_selector(action_selector_name, action_size):
     if action_selector_name == 'softmax':
         action_selector = SoftmaxSelector(action_size=action_size, T=T)
     elif action_selector_name == 'epsilon-greedy':
-        action_selector = EpsilonGreedySelector(action_size=action_size, decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
+        action_selector = DecayingEpsilonGreedySelector(action_size=action_size, decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
                               epsilon_decay=EPSILON_DECAY, epsilon_min=EPSILON_MIN)
     elif action_selector_name == 'rb-softmax':
         action_selector = RewardBasedSoftmaxSelector(action_size=action_size, min_T=MIN_T, max_T=MAX_T)

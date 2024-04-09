@@ -5,7 +5,7 @@ import pandas as pd
 
 from parameters import ROUTINE_CHANGE_IN_DAY
 
-
+# Alterar sistema para múltiplos estados
 def experiment(historic, environment, agents, secs_to_rec=None):
     # Define the day of the experiment that the routine is changed
     routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])

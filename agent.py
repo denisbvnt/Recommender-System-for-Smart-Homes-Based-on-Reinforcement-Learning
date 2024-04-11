@@ -10,7 +10,7 @@ from action_select import get_action_selector
 from tools import DQN, ReplayBuffer
 from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE
 
-
+#TODO Estado será codificado ao ser recebido pelos agentes e decodificado na saída do agente
 class DQNAgent:
     '''
     Deep Q-Network Agent

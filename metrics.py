@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from data_treatment import time_to_interval
 from parameters import ROUTINE_CHANGE_IN_DAY
 
-
+#TODO Adaptar métricas para o sistema multiestado
 def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     if mode == 'sum':
         daily_value_df = dataframe.groupby('experiment_day').sum()

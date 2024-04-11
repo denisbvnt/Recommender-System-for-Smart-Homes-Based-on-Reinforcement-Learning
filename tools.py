@@ -55,3 +55,27 @@ class ReplayBuffer:
         rewards = torch.from_numpy(np.vstack([e.reward for e in experiences if e is not None])).float().to(DEVICE)
         next_states = torch.from_numpy(np.vstack([e.next_state for e in experiences if e is not None])).float().to(DEVICE)
         return (states, actions, rewards, next_states)
+
+#TODO Criar o codificador de estados
+# Entrada pro encode {dev1: {switch: ON, intensity:1000}, dev2: {switch: OFF, intensity:1000}}
+# Entrada pro decode {dev1: 0, dev2: 1}
+# Estrutura do encodador {dev1: {{switch: ON, intensity:1000}: 0}, dev2: {{switch: OFF, intensity:1000}: 1}}
+class StateEncoder:
+    def __init__(self):
+        self.encoding_dict = {}
+        self.decoding_dict = {}
+    def encode(self, state):
+        for device in state.columns:
+            if device in self.encoding_dict.keys():
+                if state[device] not in self.encoding_dict[device]:
+                    if len(self.encoding_dict[device]) > 0:
+                        self.encoding_dict[device][str(state[device])] = max(self.encoding_dict[device].values()) + 1
+                    else:
+                        self.encoding_dict[device][str(state[device])] = 0
+            state[device] = self.encoding_dict[device][str(state[device])]
+        return state
+    def decode(self, state):
+        for device in state.columns:
+            self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict.items()))
+            state[device] = self.decoding_dict[device][str(state[device])]
+        return state

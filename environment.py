@@ -1,5 +1,6 @@
 import numpy as np
 
+#TODO Recompensa com base em estados múltiplos
 class Environment:
     def __init__(self):
         self.observation = None  # Initialize observation as empty

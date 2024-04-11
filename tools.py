@@ -64,18 +64,23 @@ class StateEncoder:
     def __init__(self):
         self.encoding_dict = {}
         self.decoding_dict = {}
+
     def encode(self, state):
-        for device in state.columns:
-            if device in self.encoding_dict.keys():
-                if state[device] not in self.encoding_dict[device]:
-                    if len(self.encoding_dict[device]) > 0:
-                        self.encoding_dict[device][str(state[device])] = max(self.encoding_dict[device].values()) + 1
-                    else:
-                        self.encoding_dict[device][str(state[device])] = 0
+        state = state.to_dict(orient='records')[0]
+        for device in state.keys():
+            if device not in self.encoding_dict.keys():
+                self.encoding_dict[device] = {}
+            if state[device] not in self.encoding_dict[device]:
+                if len(self.encoding_dict[device]) > 0:
+                    self.encoding_dict[device][str(state[device])] = max(self.encoding_dict[device].values()) + 1
+                else:
+                    self.encoding_dict[device][str(state[device])] = 0
             state[device] = self.encoding_dict[device][str(state[device])]
-        return state
+        return pd.DataFrame([state])
+
     def decode(self, state):
-        for device in state.columns:
-            self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict.items()))
-            state[device] = self.decoding_dict[device][str(state[device])]
-        return state
+        state = state.to_dict(orient='records')[0]
+        for device in state.keys():
+            self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict[device].items()))
+            state[device] = self.decoding_dict[device][state[device]]
+        return pd.DataFrame([state])

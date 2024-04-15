@@ -1,6 +1,7 @@
 import random
 from collections import deque, namedtuple
 
+import pandas as pd
 import numpy as np
 import torch
 from torch import nn
@@ -56,10 +57,6 @@ class ReplayBuffer:
         next_states = torch.from_numpy(np.vstack([e.next_state for e in experiences if e is not None])).float().to(DEVICE)
         return (states, actions, rewards, next_states)
 
-#TODO Criar o codificador de estados
-# Entrada pro encode {dev1: {switch: ON, intensity:1000}, dev2: {switch: OFF, intensity:1000}}
-# Entrada pro decode {dev1: 0, dev2: 1}
-# Estrutura do encodador {dev1: {{switch: ON, intensity:1000}: 0}, dev2: {{switch: OFF, intensity:1000}: 1}}
 class StateEncoder:
     def __init__(self):
         self.encoding_dict = {}

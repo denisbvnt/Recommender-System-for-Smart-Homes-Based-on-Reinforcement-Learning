@@ -9,7 +9,9 @@ class Environment:
 
     def get_reward(self, recommended_observation):
         # Se o feedback implícito for positivo (sem interação do usuário) recebe 0, se não, recebe recompensa negativa
+        # Decodamento da observação
         reward = 0
+        # Cálculo de recompensa
         if self.observation != None:
             if self.observation[self.activated_actuator] != recommended_observation[self.activated_actuator]:  # O usuário interagiu com este atuador?
                 reward = -1

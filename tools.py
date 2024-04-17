@@ -4,8 +4,9 @@ from collections import deque, namedtuple
 import pandas as pd
 import numpy as np
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
+from ast import literal_eval
 from parameters import DEVICE
 
 
@@ -79,5 +80,5 @@ class StateEncoder:
         state = state.to_dict(orient='records')[0]
         for device in state.keys():
             self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict[device].items()))
-            state[device] = self.decoding_dict[device][state[device]]
+            state[device] = literal_eval(self.decoding_dict[device][state[device]])
         return pd.DataFrame([state])

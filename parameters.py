@@ -1,3 +1,7 @@
+# Devices variables
+# TODO: Inserir os primary states
+PRIMARY_STATES = []
+
 # Random Search
 # Global
 ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm

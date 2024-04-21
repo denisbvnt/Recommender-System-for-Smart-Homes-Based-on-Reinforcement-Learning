@@ -11,7 +11,7 @@ def main():
     # Data load and treatment
     initial_path = 'data'
     experiment_path = str(datetime.now())
-    dataset_list = ['SSEDG', 'OpenSHS']
+    dataset_list = ['SSEDG']
 
     for dataset in dataset_list:
         data_info_path = '/'.join([initial_path, dataset, 'info.json'])

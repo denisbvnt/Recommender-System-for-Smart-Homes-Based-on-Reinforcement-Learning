@@ -5,7 +5,7 @@ import pandas as pd
 
 from parameters import ROUTINE_CHANGE_IN_DAY
 
-# Alterar sistema para múltiplos estados
+# TODO: Verificar tudo que está comentado com "Q:"
 def experiment(historic, environment, agents, secs_to_rec=None):
     # Define the day of the experiment that the routine is changed
     routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])
@@ -52,7 +52,9 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             routine_change_experimented_day = experimented_days
 
         current_state = historic[historic['timestamp'] <= current_dt].drop('timestamp', axis=1).iloc[-1]
+        # Q: OQ entra em user_interaction? OQ acontece dentro da função?
         environment.user_interaction(dict(zip(observation_keys, current_state))) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
+        # Q: O estado deve ser nesse formato de array?
         state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
         observation = environment.observation.copy()
 
@@ -67,9 +69,11 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                     user_interaction_counter[experimented_days + 1][actuator_id] += 1
 
                 experiment_day_rewards[actuator_id].append(reward)
+                # Q: Como os valores da transição de estado são salvos?
                 agents[actuator_id].step(last_state, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
             actions[actuator_id] = agents[actuator_id].act(state)  # Agente seleciona a ação a ser feita sobre o estado atual St da casa
+            # Q: Verificar como as ações são aplicadas no estado do ambiente
             environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
             agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation).copy()
         recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})

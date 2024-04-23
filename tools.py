@@ -64,7 +64,7 @@ class StateEncoder:
         self.decoding_dict = {}
 
     def encode(self, state):
-        state = state.to_dict(orient='records')[0]
+        state = state.to_dict()
         for device in state.keys():
             if device not in self.encoding_dict.keys():
                 self.encoding_dict[device] = {}
@@ -74,7 +74,7 @@ class StateEncoder:
                 else:
                     self.encoding_dict[device][str(state[device])] = 0
             state[device] = self.encoding_dict[device][str(state[device])]
-        return pd.DataFrame([state])
+        return state
 
     def decode(self, state):
         state = state.to_dict(orient='records')[0]

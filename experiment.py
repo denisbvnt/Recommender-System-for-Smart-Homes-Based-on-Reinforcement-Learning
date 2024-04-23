@@ -4,9 +4,13 @@ import numpy as np
 import pandas as pd
 
 from parameters import ROUTINE_CHANGE_IN_DAY
+from tools import StateEncoder
+
 
 # TODO: Verificar tudo que está comentado com "Q:"
 def experiment(historic, environment, agents, secs_to_rec=None):
+    encoder = StateEncoder()
+
     # Define the day of the experiment that the routine is changed
     routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])
     routine_change_dt = historic[historic['timestamp'] > routine_change_dt].iloc[0]['timestamp']
@@ -52,13 +56,12 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             routine_change_experimented_day = experimented_days
 
         current_state = historic[historic['timestamp'] <= current_dt].drop('timestamp', axis=1).iloc[-1]
-        # Q: OQ entra em user_interaction? OQ acontece dentro da função?
-        environment.user_interaction(dict(zip(observation_keys, current_state))) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
-        # Q: O estado deve ser nesse formato de array?
+        current_state = encoder.encode(current_state)
+        environment.user_interaction(current_state) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
         state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
         observation = environment.observation.copy()
 
-        real_states.append({**{'timestamp': current_dt}, **current_state.copy().to_dict()})
+        real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
 
         for actuator_id in list(agents.keys()):
             environment.activated_actuator = actuator_id

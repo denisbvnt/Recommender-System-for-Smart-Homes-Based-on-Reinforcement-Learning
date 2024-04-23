@@ -29,6 +29,7 @@ class Environment:
         return reward
 
     def user_interaction(self, interaction_observation):
+        print(interaction_observation)
         # Modifica a observação e estado para depois da interação do usuário
         self.observation = interaction_observation.copy()
         self.state = np.array(list(self.observation.values()))

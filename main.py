@@ -1,3 +1,4 @@
+import os
 from ast import literal_eval
 from datetime import datetime
 
@@ -9,13 +10,23 @@ from search_parameters import parameters_searcher
 
 def main():
     # Data load and treatment
-    initial_path = 'data'
+    initial_path = 'data/transformed'
     experiment_path = str(datetime.now())
-    dataset_list = ['SSEDG']
+    folder_list = os.listdir(initial_path)
+    # SELECT FOLDERS
+    msg = 'SELECT ONE OR MORE DATASETS TO EXPERIMENT, SEPARATED BY SPACE'
+    print('=' * len(msg))
+    print('SELECT ONE OR MORE DATASETS TO EXPERIMENT, SEPARATED BY SPACE')
+    print('-' * len(msg))
+    for i, folder in enumerate(folder_list):
+        print(f'[{i}]: {folder}')
+    print('=' * len(msg))
+    code_list = list(map(int, list(input('CODES: '))))
+    use_folders = [folder_list[code] for code in code_list]
 
-    for dataset in dataset_list:
-        data_info_path = '/'.join([initial_path, dataset, 'info.json'])
-        data_historic_path = '/'.join([initial_path, dataset, 'historic.csv'])
+    for folder_name in use_folders:
+        data_info_path = '/'.join([initial_path, folder_name, 'info.json'])
+        data_historic_path = '/'.join([initial_path, folder_name, 'historic.csv'])
         with open(data_info_path, "r") as file:
             json_txt = file.read()
             historic_info = literal_eval(json_txt)
@@ -37,7 +48,7 @@ def main():
                                              columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'], drop=True)
 
         parameters_searcher(historic=historic, actuators_list=actuators_list, rooms_actuators_dict=rooms_actuators_dict,
-                            dataset_name=dataset, experiment_path=experiment_path)
+                            dataset_name=folder_name, experiment_path=experiment_path)
 
 
 if __name__ == "__main__":

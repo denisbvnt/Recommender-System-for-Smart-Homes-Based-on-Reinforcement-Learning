@@ -1,7 +1,6 @@
-import numpy as np
 import pandas as pd
-from datetime import timedelta
-
+import numpy as np
+from datetime import datetime, timedelta
 
 def time_interval(dt, minutes=10):
     total_seconds = timedelta(hours=dt.hour, minutes=dt.minute, seconds=dt.second).total_seconds()

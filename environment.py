@@ -13,23 +13,26 @@ class Environment:
         self.encoder = StateEncoder()
 
     def get_reward(self, recommended_observation):
-        # Se o feedback implícito for positivo (sem interação do usuário) recebe 0, se não, recebe recompensa negativa
-        # Decodamento da observação
-        recommended_observation = self.encoder.decode(recommended_observation)
-        # Cálculo de recompensa
-        primary_state = list(set(recommended_observation.columns()) & set(PRIMARY_STATES))[0]
         # Se errar o estado primário, a recompensa é 0, caso acerte, a recompensa é no mínimo 1/tamanho_do_estado
-        if self.observation[self.activated_actuator][primary_state] != recommended_observation[primary_state]:
-            reward = 0
-        else:
-            real_observation = pd.DataFrame(self.observation[self.activated_actuator])
-            recommendation = pd.DataFrame(recommended_observation[self.activated_actuator])
-            n_states = recommendation.shape[1]
-            reward = (real_observation == recommendation).sum(axis=1)[0]/n_states
-        return reward
+        reward = 0
+        decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
+        decoded_observation = self.encoder.decode(self.observation.copy())
+        # Cálculo de recompensa
+        decoded_observation_to_act = decoded_observation[self.activated_actuator][0]['status']
+        recommended_states_to_act = decoded_recommended_observation[self.activated_actuator][0]['status']
+        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
+            if recommended_state['code'] in PRIMARY_STATES:
+                if real_state['value'] != recommended_state['value']:
+                    return 0
+                else:
+                    reward += 1
+            elif real_state['value'] == recommended_state['value']:
+                reward += 1
+        n_states = len(recommended_states_to_act)
+        return reward/n_states
 
     def user_interaction(self, interaction_observation):
-        print(interaction_observation)
+        interaction_observation = self.encoder.encode(interaction_observation)
         # Modifica a observação e estado para depois da interação do usuário
         self.observation = interaction_observation.copy()
         self.state = np.array(list(self.observation.values()))

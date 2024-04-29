@@ -62,10 +62,12 @@ class StateEncoder:
     def __init__(self):
         self.encoding_dict = {}
         self.decoding_dict = {}
+        self.to_encode = []
 
     def encode(self, state):
+        self.to_encode = pd.DataFrame([state.to_dict()]).select_dtypes([object, bool]).columns.tolist()
         state = state.to_dict()
-        for device in state.keys():
+        for device in self.to_encode:
             if device not in self.encoding_dict.keys():
                 self.encoding_dict[device] = {}
             if state[device] not in self.encoding_dict[device]:
@@ -77,8 +79,7 @@ class StateEncoder:
         return state
 
     def decode(self, state):
-        state = state.to_dict(orient='records')[0]
-        for device in state.keys():
+        for device in self.to_encode:
             self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict[device].items()))
             state[device] = literal_eval(self.decoding_dict[device][state[device]])
         return pd.DataFrame([state])

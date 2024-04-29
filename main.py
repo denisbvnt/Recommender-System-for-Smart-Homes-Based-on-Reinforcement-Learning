@@ -31,8 +31,8 @@ def main():
             json_txt = file.read()
             historic_info = literal_eval(json_txt)
 
-        actuators_list = [device for (room, devices) in historic_info.items() if 'actuator' in devices
-                          for device in devices['actuator']]
+        actuators_list = [device for (room, devices) in historic_info.items() if 'atuador' in devices
+                          for device in devices['atuador']]
         sensors_list = [device for (room, devices) in historic_info.items() if 'sensor' in devices
                         for device in devices['sensor']]
         device_list = actuators_list + sensors_list

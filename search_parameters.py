@@ -47,8 +47,10 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             print(info)
 
             env = Environment()
+
             agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                                    actuators_action_space=actuators_action_space, **current_params)
+
             # Run Experiment
             (recommended_states, real_states, rewards, routine_change_day,
              user_interaction_counter_df) = experiment(historic, env, agents, SECS_TO_REC)

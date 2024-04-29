@@ -1,6 +1,7 @@
 # Devices variables
 # TODO: Inserir os primary states
-PRIMARY_STATES = []
+PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
+                  'doorcontact_state', 'switch_power', 'group']
 
 # Random Search
 # Global
@@ -26,7 +27,7 @@ TAU = 1e-3
 DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = False
-ROUTINE_CHANGE_IN_DAY = 60
+ROUTINE_CHANGE_IN_DAY = 20
 
 
 # Epsilon-greedy or Reward-based-epsilon-greedy

@@ -9,8 +9,6 @@ from tools import StateEncoder
 
 # TODO: Verificar tudo que está comentado com "Q:"
 def experiment(historic, environment, agents, secs_to_rec=None):
-    encoder = StateEncoder()
-
     # Define the day of the experiment that the routine is changed
     routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])
     routine_change_dt = historic[historic['timestamp'] > routine_change_dt].iloc[0]['timestamp']
@@ -56,7 +54,6 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             routine_change_experimented_day = experimented_days
 
         current_state = historic[historic['timestamp'] <= current_dt].drop('timestamp', axis=1).iloc[-1]
-        current_state = encoder.encode(current_state)
         environment.user_interaction(current_state) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
         state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
         observation = environment.observation.copy()
@@ -67,8 +64,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             environment.activated_actuator = actuator_id
             if t > 0:
                 reward = environment.get_reward(recommended_observation)
-
-                if reward < 0 and experimented_days < total_experimented_days:
+                if reward < 1 and experimented_days < total_experimented_days:
                     user_interaction_counter[experimented_days + 1][actuator_id] += 1
 
                 experiment_day_rewards[actuator_id].append(reward)

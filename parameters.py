@@ -6,7 +6,7 @@ PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
 # Random Search
 # Global
 ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
-ACTION_SELECTORS = ['softmax', 'epsilon-greedy', 'rb-softmax', 'rb-epsilon-greedy'] #Used action selector
+ACTION_SELECTORS = ['softmax', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
 # Only DQN

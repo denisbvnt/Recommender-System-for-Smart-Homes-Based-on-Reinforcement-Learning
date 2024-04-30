@@ -19,14 +19,14 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     if mode == 'sum':
         daily_value_df = dataframe.groupby('experiment_day').sum()
         y_min = round(daily_value_df.min().min(), -1)
-        y_max = 0.1
+        y_max = round(daily_value_df.max().max(), -1)
         y_step = int((y_max - y_min) / 5)
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
     elif mode == 'mean':
         daily_value_df = dataframe.groupby('experiment_day').mean()
-        y_min = -1
-        y_max = 0.1
-        y_step = 0.2
+        y_min = dataframe.drop('experiment_day', axis=1).min().min()
+        y_max = dataframe.drop('experiment_day', axis=1).max().max()
+        y_step = (y_max - y_min) / 5
         y_ticks = list(np.arange(start=y_min, stop=y_max, step=y_step))
 
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])

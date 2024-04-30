@@ -11,7 +11,7 @@ class SoftmaxSelector:
     def select(self, q_values):
         probs = F.softmax(q_values * self.T, dim=1)
         action = probs.multinomial(num_samples=1)
-        return int(action.data[0,0])
+        return int(action.data[0, 0])
 
     def get_param(self):
         return self.T
@@ -60,7 +60,7 @@ class RewardBasedSoftmaxSelector:
     def select(self, q_values):
         probs = F.softmax(q_values * self.T, dim=1)
         action = probs.multinomial(num_samples=1)
-        return int(action.data[0,0])
+        return int(action.data[0, 0])
 
     def get_param(self):
         return self.T

@@ -1,3 +1,4 @@
+import copy
 import random
 from collections import deque, namedtuple
 
@@ -14,11 +15,12 @@ class DQN(nn.Module):
     """Dense neural network class."""
     def __init__(self, state_size, action_size, seed, fc1_unit=64, fc2_unit=128, fc3_unit=64):
         super(DQN, self).__init__()
+        self.action_size = 1
         self.seed = torch.manual_seed(seed)
         self.fc1 = nn.Linear(state_size, fc1_unit)
         self.fc2 = nn.Linear(fc1_unit, fc2_unit)
         self.fc3 = nn.Linear(fc2_unit, fc3_unit)
-        self.out = nn.Linear(fc3_unit, action_size)
+        self.out = nn.Linear(fc3_unit, self.action_size)
 
     def forward(self, states):
         """Forward pass."""
@@ -26,6 +28,15 @@ class DQN(nn.Module):
         x = F.relu(self.fc2(x))
         x = F.relu(self.fc3(x))
         return self.out(x)
+
+    def update_output_layer(self, unique_states):
+        if self.action_size != len(unique_states):
+            self.action_size = len(unique_states)
+            last_params = self.out.parameters()
+            self.out = nn.Linear(self.fc3.out_features, self.action_size)
+            for last_param, current_param in zip(last_params, self.out.parameters()):
+                for last, current in zip(last_param, current_param):
+                    current.data.copy_(last.data)
 
 class ReplayBuffer:
     """Experience replay buffer that samples uniformly."""
@@ -70,7 +81,7 @@ class StateEncoder:
         for device in self.to_encode:
             if device not in self.encoding_dict.keys():
                 self.encoding_dict[device] = {}
-            if state[device] not in self.encoding_dict[device]:
+            if str(state[device]) not in self.encoding_dict[device].keys():
                 if len(self.encoding_dict[device]) > 0:
                     self.encoding_dict[device][str(state[device])] = max(self.encoding_dict[device].values()) + 1
                 else:
@@ -83,3 +94,20 @@ class StateEncoder:
             self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict[device].items()))
             state[device] = literal_eval(self.decoding_dict[device][state[device]])
         return pd.DataFrame([state])
+
+
+class ClassicStateEncoder:
+    def __init__(self):
+        self.to_encode = []
+        pass
+
+    def fit(self, historic):
+        self.to_encode = historic.select_dtypes([object, bool]).columns.tolist()
+        for device in self.to_encode:
+            pass
+
+    def encode(self, state):
+        pass
+
+    def decode(self, state):
+        pass

@@ -1,3 +1,4 @@
+import copy
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -58,6 +59,13 @@ def experiment(historic, environment, agents, secs_to_rec=None):
         state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
         observation = environment.observation.copy()
 
+        ### APAGAR ###
+        # if t > 0:
+        #     for key in observation.keys():
+        #         if key in agents.keys() and observation[key] != last_observation[key]:
+        #             print(f'{key}: {last_observation[key]} -> {observation[key]} | {agents[key].unique_states}')
+        ##############
+
         real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
 
         for actuator_id in list(agents.keys()):
@@ -69,13 +77,14 @@ def experiment(historic, environment, agents, secs_to_rec=None):
 
                 experiment_day_rewards[actuator_id].append(reward)
                 # Q: Como os valores da transição de estado são salvos?
-                agents[actuator_id].step(last_state, actions[actuator_id], reward,
+                agents[actuator_id].step(last_observation, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
             actions[actuator_id] = agents[actuator_id].act(state)  # Agente seleciona a ação a ser feita sobre o estado atual St da casa
             # Q: Verificar como as ações são aplicadas no estado do ambiente
             environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
-            agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation).copy()
+            agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation.copy()).copy()
         recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
+        last_observation = observation.copy()
         last_state = state.copy()
         recommended_observation = environment.observation.copy()
         t += 1

@@ -36,8 +36,8 @@ def main():
         sensors_list = [device for (room, devices) in historic_info.items() if 'sensor' in devices
                         for device in devices['sensor']]
         device_list = actuators_list + sensors_list
-        rooms_actuators_dict = {room: devices['actuator'] for (room, devices) in historic_info.items()
-                                if 'actuator' in devices}
+        rooms_actuators_dict = {room: devices['atuador'] for (room, devices) in historic_info.items()
+                                if 'atuador' in devices}
 
         historic = pd.read_csv(data_historic_path, parse_dates=['timestamp'])
         historic = create_dt_variables(data=historic, dt_column='timestamp', device_list=device_list, drop=False,

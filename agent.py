@@ -15,7 +15,7 @@ class DQNAgent:
     '''
     Deep Q-Network Agent
     '''
-    def __init__(self, state_size, action_size, seed, action_selector, experience_type, update_mode):
+    def __init__(self, dev_id, state_size, action_size, seed, action_selector, experience_type, update_mode):
         self.action_selector = action_selector
         self.state_size = state_size
         self.action_size = action_size
@@ -29,11 +29,19 @@ class DQNAgent:
         self.update_frequence = UPDATE_FREQUENCE_MAX
         self.timestep = 0
         self.reward_avg = 0
+        self.dev_id = dev_id
+        self.unique_states = []
 
-    def step(self, state, action, reward, next_state):
+    def step(self, observation, action, reward, next_state):
         """Perform a training iteration on a batch of data sampled from the experience
         replay buffer.
         """
+        if observation[self.dev_id] not in self.unique_states:
+            self.unique_states.append(observation[self.dev_id])
+            self.local_nn.update_output_layer(self.unique_states)
+            self.target_nn.update_output_layer(self.unique_states)
+
+        state = np.array(list(observation.values()))
         self.memory.add(state, action, reward, next_state)
         self.timestep += 1
 
@@ -87,7 +95,7 @@ class DifferentialSemigradientNstepSarsa:
     '''
     Differential Semi-gradient n-step SARSA Agent
     '''
-    def __init__(self, n, state_size, action_size, seed, action_selector):
+    def __init__(self, dev_id, n, state_size, action_size, seed, action_selector):
         self.n = n
         self.action_selector = action_selector
         self.state_size = state_size
@@ -99,8 +107,15 @@ class DifferentialSemigradientNstepSarsa:
         self.memory = ReplayBuffer(buffer_size=self.n, batch_size=self.n, experience_type='last')
         self.timestep = 0
         self.reward_avg = 0
+        self.dev_id = dev_id
+        self.unique_states = []
 
-    def step(self, state, action, reward, next_state):
+    def step(self, observation, action, reward, next_state):
+        if observation[self.dev_id] not in self.unique_states:
+            self.unique_states.append(observation[self.dev_id])
+            self.local_nn.update_output_layer(self.unique_states)
+
+        state = np.array(list(observation.values()))
         self.memory.add(state, action, reward, next_state)
         self.timestep += 1
         T = self.timestep - self.n + 1
@@ -147,7 +162,7 @@ def create_agents(alg_name, state_size, actuators_action_space, **params):
     if alg_name == 'DQN':
         agents = {
             actuator: DQNAgent(
-                state_size=state_size, action_size=len(action_space), seed=params['seed'],
+                dev_id=actuator, state_size=state_size, action_size=len(action_space), seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name'], len(action_space)),
                 experience_type=params['experience_type'], update_mode=params['update_mode']
             )
@@ -156,7 +171,7 @@ def create_agents(alg_name, state_size, actuators_action_space, **params):
     elif alg_name == 'Differential Semi-gradient n-step SARSA':
         agents = {
             actuator: DifferentialSemigradientNstepSarsa(
-                n=params['n'], state_size=state_size, action_size=len(action_space),
+                dev_id=actuator, n=params['n'], state_size=state_size, action_size=len(action_space),
                 seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name'], len(action_space))
             )

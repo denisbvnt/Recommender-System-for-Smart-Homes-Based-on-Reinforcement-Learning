@@ -47,7 +47,6 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             print(info)
 
             env = Environment()
-
             agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                                    actuators_action_space=actuators_action_space, **current_params)
 
@@ -87,6 +86,8 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
                 os.mkdir(run_path + '/graphs')
 
             # Graphs and Metrics
+            # print(rewards)
+            # print(rooms_actuators_dict)
             fig1, result_df1 = reward_per_day(rewards, rooms_actuators_dict, 'sum', routine_change_day)
             fig1.savefig(f'{run_path}/graphs/reward_sum_per_day.png')
             result_df1.to_csv(f'{run_path}/result_data/reward_sum_per_day.csv', index=0)
@@ -95,38 +96,38 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             fig2.savefig(f'{run_path}/graphs/reward_mean_per_day.png')
             result_df2.to_csv(f'{run_path}/result_data/reward_mean_per_day.csv', index=0)
 
-            fig3, real_data, rec_data = average_trend_states(real_states, recommended_states, rooms_actuators_dict, 30)
-            fig3.savefig(f'{run_path}/graphs/average_trend_states.png')
-            real_data.to_csv(f'{run_path}/result_data/real_data.csv', index=0)
-            rec_data.to_csv(f'{run_path}/result_data/rec_data.csv', index=0)
-
-            fig4, result_df3 = accuracy_per_day(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
-            fig4.savefig(f'{run_path}/graphs/accuracy_per_day.png')
-            result_df3.to_csv(f'{run_path}/result_data/accuracy_per_day.csv', index=0)
-
-            fig5, result_df4 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
-            fig5.savefig(f'{run_path}/graphs/cumulative_average_accuracy.png')
-
-            fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict, routine_change_day)
-            fig6.savefig(f'{run_path}/graphs/cumulative_average_reward.png')
-
-            fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict, routine_change_day)
-            fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
-
-            user_interaction_counter_df.to_csv(f'{run_path}/result_data/dayli_user_interactions.csv', index=0)
-            fig8 = dayli_user_interaction(user_interaction_counter_df, rooms_actuators_dict, routine_change_day)
-            fig8.savefig(f'{run_path}/graphs/dayli_user_interactions.png')
+            # fig3, real_data, rec_data = average_trend_states(real_states, recommended_states, rooms_actuators_dict, 30)
+            # fig3.savefig(f'{run_path}/graphs/average_trend_states.png')
+            # real_data.to_csv(f'{run_path}/result_data/real_data.csv', index=0)
+            # rec_data.to_csv(f'{run_path}/result_data/rec_data.csv', index=0)
+            #
+            # fig4, result_df3 = accuracy_per_day(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
+            # fig4.savefig(f'{run_path}/graphs/accuracy_per_day.png')
+            # result_df3.to_csv(f'{run_path}/result_data/accuracy_per_day.csv', index=0)
+            #
+            # fig5, result_df4 = cumulative_average_accuracy(real_states, recommended_states, rooms_actuators_dict, routine_change_day)
+            # fig5.savefig(f'{run_path}/graphs/cumulative_average_accuracy.png')
+            #
+            # fig6, result_df5 = cumulative_average_reward(rewards, rooms_actuators_dict, routine_change_day)
+            # fig6.savefig(f'{run_path}/graphs/cumulative_average_reward.png')
+            #
+            # fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict, routine_change_day)
+            # fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
+            #
+            # user_interaction_counter_df.to_csv(f'{run_path}/result_data/dayli_user_interactions.csv', index=0)
+            # fig8 = dayli_user_interaction(user_interaction_counter_df, rooms_actuators_dict, routine_change_day)
+            # fig8.savefig(f'{run_path}/graphs/dayli_user_interactions.png')
 
             experiment_info = '|'.join([f'alg:{algorithm}'] + [str(f'{key}:{value}') for key, value in current_params.items()])
             general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)
             general_mean_reward_dict = general_average(experiment_info, result_df2, general_mean_reward_dict)
-            general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
-            general_cumulative_mean_reward_dict = general_average(experiment_info, result_df5,
-                                                                  general_cumulative_mean_reward_dict)
-            general_cumulative_accuracy_dict = general_average(experiment_info, result_df4,
-                                                               general_cumulative_accuracy_dict)
-            general_cumulative_reward_dict = general_average(experiment_info, result_df6,
-                                                               general_cumulative_reward_dict)
+            # general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
+            # general_cumulative_mean_reward_dict = general_average(experiment_info, result_df5,
+            #                                                       general_cumulative_mean_reward_dict)
+            # general_cumulative_accuracy_dict = general_average(experiment_info, result_df4,
+            #                                                    general_cumulative_accuracy_dict)
+            # general_cumulative_reward_dict = general_average(experiment_info, result_df6,
+            #                                                    general_cumulative_reward_dict)
 
             # Parameters
             info += (f'\nINFOS\n'
@@ -138,11 +139,11 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
         f'{principal_path}/experiment_general_results/general_sum_reward.csv', index=0)
     pd.DataFrame(general_mean_reward_dict).to_csv(
         f'{principal_path}/experiment_general_results/general_mean_reward.csv', index=0)
-    pd.DataFrame(general_accuracy_dict).to_csv(
-        f'{principal_path}/experiment_general_results/general_accuracy.csv', index=0)
-    pd.DataFrame(general_cumulative_mean_reward_dict).to_csv(
-        f'{principal_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
-    pd.DataFrame(general_cumulative_accuracy_dict).to_csv(
-        f'{principal_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)
-    pd.DataFrame(general_cumulative_reward_dict).to_csv(
-        f'{principal_path}/experiment_general_results/general_cumulative_reward.csv', index=0)
+    # pd.DataFrame(general_accuracy_dict).to_csv(
+    #     f'{principal_path}/experiment_general_results/general_accuracy.csv', index=0)
+    # pd.DataFrame(general_cumulative_mean_reward_dict).to_csv(
+    #     f'{principal_path}/experiment_general_results/general_cumulative_mean_reward.csv', index=0)
+    # pd.DataFrame(general_cumulative_accuracy_dict).to_csv(
+    #     f'{principal_path}/experiment_general_results/general_cumulative_accuracy.csv', index=0)
+    # pd.DataFrame(general_cumulative_reward_dict).to_csv(
+    #     f'{principal_path}/experiment_general_results/general_cumulative_reward.csv', index=0)

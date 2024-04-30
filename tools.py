@@ -9,6 +9,7 @@ import torch.nn.functional as F
 from torch import nn
 from ast import literal_eval
 from parameters import DEVICE
+from sklearn.preprocessing import LabelEncoder
 
 
 class DQN(nn.Module):
@@ -99,15 +100,23 @@ class StateEncoder:
 class ClassicStateEncoder:
     def __init__(self):
         self.to_encode = []
-        pass
+        self.device_dict = {}
 
-    def fit(self, historic):
+    def fit(self, data):
+        historic = data.copy()
         self.to_encode = historic.select_dtypes([object, bool]).columns.tolist()
         for device in self.to_encode:
-            pass
+            self.device_dict[device] = LabelEncoder()
+            self.device_dict[device].fit(historic[device])
 
-    def encode(self, state):
-        pass
+    def encode(self, data):
+        historic = data.copy()
+        for device in self.to_encode:
+            historic[device] = self.device_dict[device].transform(historic[device])
+        return historic
 
-    def decode(self, state):
-        pass
+    def decode(self, data):
+        historic = data.copy()
+        for device in self.to_encode:
+            historic[device] = self.device_dict[device].inverse_transform(historic[device])
+        return historic

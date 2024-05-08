@@ -1,12 +1,11 @@
 # Devices variables
-# TODO: Inserir os primary states
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
-                  'doorcontact_state', 'switch_power', 'group']
+                  'doorcontact_state', 'switch_power']
 
 # Random Search
 # Global
 ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
-ACTION_SELECTORS = ['softmax', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
+ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
 # Only DQN
@@ -27,7 +26,7 @@ TAU = 1e-3
 DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = False
-ROUTINE_CHANGE_IN_DAY = 20
+ROUTINE_CHANGE_IN_DAY = 4
 
 
 # Epsilon-greedy or Reward-based-epsilon-greedy

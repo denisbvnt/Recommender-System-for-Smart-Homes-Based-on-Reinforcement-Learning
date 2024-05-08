@@ -15,13 +15,12 @@ class DQNAgent:
     '''
     Deep Q-Network Agent
     '''
-    def __init__(self, dev_id, state_size, action_size, seed, action_selector, experience_type, update_mode):
+    def __init__(self, dev_id, state_size, seed, action_selector, experience_type, update_mode):
         self.action_selector = action_selector
         self.state_size = state_size
-        self.action_size = action_size
         self.seed = random.seed(seed)
-        self.local_nn = DQN(state_size, action_size, seed).to(DEVICE)
-        self.target_nn = DQN(state_size, action_size, seed).to(DEVICE)
+        self.local_nn = DQN(state_size, seed).to(DEVICE)
+        self.target_nn = DQN(state_size, seed).to(DEVICE)
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
         self.batch_size = BATCH_SIZE
         self.memory = ReplayBuffer(BUFFER_SIZE, BATCH_SIZE, experience_type)
@@ -95,13 +94,12 @@ class DifferentialSemigradientNstepSarsa:
     '''
     Differential Semi-gradient n-step SARSA Agent
     '''
-    def __init__(self, dev_id, n, state_size, action_size, seed, action_selector):
+    def __init__(self, dev_id, n, state_size, seed, action_selector):
         self.n = n
         self.action_selector = action_selector
         self.state_size = state_size
-        self.action_size = action_size
         self.seed = random.seed(seed)
-        self.local_nn = DQN(state_size, action_size, seed).to(DEVICE)
+        self.local_nn = DQN(state_size, seed).to(DEVICE)
         self.update_frequence = None
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
         self.memory = ReplayBuffer(buffer_size=self.n, batch_size=self.n, experience_type='last')
@@ -158,23 +156,23 @@ class DifferentialSemigradientNstepSarsa:
         pass
 
 
-def create_agents(alg_name, state_size, actuators_action_space, **params):
+def create_agents(alg_name, state_size, actuators_list, **params):
     if alg_name == 'DQN':
         agents = {
             actuator: DQNAgent(
-                dev_id=actuator, state_size=state_size, action_size=len(action_space), seed=params['seed'],
-                action_selector=get_action_selector(params['action_selector_name'], len(action_space)),
+                dev_id=actuator, state_size=state_size, seed=params['seed'],
+                action_selector=get_action_selector(params['action_selector_name']),
                 experience_type=params['experience_type'], update_mode=params['update_mode']
             )
-            for actuator, action_space in actuators_action_space.items()
+            for actuator in actuators_list
         }
     elif alg_name == 'Differential Semi-gradient n-step SARSA':
         agents = {
             actuator: DifferentialSemigradientNstepSarsa(
-                dev_id=actuator, n=params['n'], state_size=state_size, action_size=len(action_space),
+                dev_id=actuator, n=params['n'], state_size=state_size,
                 seed=params['seed'],
-                action_selector=get_action_selector(params['action_selector_name'], len(action_space))
+                action_selector=get_action_selector(params['action_selector_name'])
             )
-            for actuator, action_space in actuators_action_space.items()
+            for actuator in actuators_list
         }
     return agents

@@ -4,9 +4,8 @@ from parameters import DECAY_EVERY, EPSILON_DECAY, EPSILON_INIT, EPSILON_MIN, T,
 
 
 class SoftmaxSelector:
-    def __init__(self, action_size, T=10):
+    def __init__(self, T=10):
         self.T = T
-        self.action_size = action_size
 
     def select(self, q_values):
         probs = F.softmax(q_values * self.T, dim=1)
@@ -21,9 +20,8 @@ class SoftmaxSelector:
 
 
 class DecayingEpsilonGreedySelector:
-    def __init__(self, action_size, decay_every, epsilon_decay=0.9, epsilon_init=1, epsilon_min=0):
+    def __init__(self, decay_every, epsilon_decay=0.9, epsilon_init=1, epsilon_min=0):
         self.epsilon = epsilon_init
-        self.action_size = action_size
         self.decay_every = decay_every
         self.epsilon_decay = epsilon_decay
         self.epsilon_min = epsilon_min
@@ -31,7 +29,7 @@ class DecayingEpsilonGreedySelector:
 
     def select(self, q_values):
         if np.random.uniform() < self.epsilon:
-            result = np.random.choice(range(self.action_size))  # Random action (left or right).
+            result = np.random.choice(range(q_values.shape[1]))  # Random action (left or right).
         else:
             result = int(np.argmax(q_values))  # Greedy action for state
         self.timestep += 1
@@ -51,11 +49,10 @@ class DecayingEpsilonGreedySelector:
 
 
 class RewardBasedSoftmaxSelector:
-    def __init__(self, action_size, min_T=10, max_T=200):
+    def __init__(self, min_T=10, max_T=200):
         self.min_T = min_T
         self.max_T = max_T
         self.T = min_T
-        self.action_size = action_size
 
     def select(self, q_values):
         probs = F.softmax(q_values * self.T, dim=1)
@@ -71,15 +68,14 @@ class RewardBasedSoftmaxSelector:
 
 
 class RewardBasedEpsilonGreedySelector:
-    def __init__(self, action_size, epsilon_init=1, epsilon_min=0):
+    def __init__(self, epsilon_init=1, epsilon_min=0):
         self.epsilon = epsilon_init
-        self.action_size = action_size
         self.epsilon_max = epsilon_init
         self.epsilon_min = epsilon_min
 
     def select(self, q_values):
         if np.random.uniform() < self.epsilon:
-            result = np.random.choice(range(self.action_size))  # Random action (left or right).
+            result = np.random.choice(range(q_values.shape[1]))  # Random action (left or right).
         else:
             result = int(np.argmax(q_values))  # Greedy action for state
         return int(result)
@@ -93,15 +89,15 @@ class RewardBasedEpsilonGreedySelector:
         self.epsilon = max(self.epsilon_min, value * abs(avg_reward))
 
 
-def get_action_selector(action_selector_name, action_size):
+def get_action_selector(action_selector_name):
     if action_selector_name == 'softmax':
-        action_selector = SoftmaxSelector(action_size=action_size, T=T)
+        action_selector = SoftmaxSelector(T=T)
     elif action_selector_name == 'epsilon-greedy':
-        action_selector = DecayingEpsilonGreedySelector(action_size=action_size, decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
+        action_selector = DecayingEpsilonGreedySelector(decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
                               epsilon_decay=EPSILON_DECAY, epsilon_min=EPSILON_MIN)
     elif action_selector_name == 'rb-softmax':
-        action_selector = RewardBasedSoftmaxSelector(action_size=action_size, min_T=MIN_T, max_T=MAX_T)
+        action_selector = RewardBasedSoftmaxSelector(min_T=MIN_T, max_T=MAX_T)
     elif action_selector_name == 'rb-epsilon-greedy':
-        action_selector = RewardBasedEpsilonGreedySelector(action_size=action_size, epsilon_init=EPSILON_INIT,
+        action_selector = RewardBasedEpsilonGreedySelector(epsilon_init=EPSILON_INIT,
                                                            epsilon_min=EPSILON_MIN)
     return action_selector

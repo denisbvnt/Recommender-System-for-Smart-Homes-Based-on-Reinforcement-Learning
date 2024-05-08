@@ -14,7 +14,7 @@ from sklearn.preprocessing import LabelEncoder
 
 class DQN(nn.Module):
     """Dense neural network class."""
-    def __init__(self, state_size, action_size, seed, fc1_unit=64, fc2_unit=128, fc3_unit=64):
+    def __init__(self, state_size, seed, fc1_unit=64, fc2_unit=128, fc3_unit=64):
         super(DQN, self).__init__()
         self.action_size = 1
         self.seed = torch.manual_seed(seed)

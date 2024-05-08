@@ -17,7 +17,6 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
     general_cumulative_mean_reward_dict = {}
     general_cumulative_accuracy_dict = {}
     general_cumulative_reward_dict = {}
-    actuators_action_space = {actuator: historic[actuator].unique().tolist() for actuator in actuators_list}
 
     for algorithm in ALGORITHMS:
         if algorithm == 'DQN':
@@ -48,7 +47,7 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
 
             env = Environment()
             agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
-                                   actuators_action_space=actuators_action_space, **current_params)
+                                   actuators_list=actuators_list, **current_params)
 
             # Run Experiment
             (recommended_states, real_states, rewards, routine_change_day,

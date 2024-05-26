@@ -14,6 +14,11 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
     general_accuracy_dict = {}
     general_sum_reward_dict = {}
     general_mean_reward_dict = {}
+    general_user_interaction_mean_per_day_dict = {}
+    general_user_interaction_mean_per_actuator_dict = {}
+    general_user_interaction_sum_per_day_dict = {}
+    general_user_interaction_sum_per_actuator_dict = {}
+    experiment_info_dict = {}
     general_cumulative_mean_reward_dict = {}
     general_cumulative_accuracy_dict = {}
     general_cumulative_reward_dict = {}
@@ -117,9 +122,17 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             # fig8 = dayli_user_interaction(user_interaction_counter_df, rooms_actuators_dict, routine_change_day)
             # fig8.savefig(f'{run_path}/graphs/dayli_user_interactions.png')
 
-            experiment_info = '|'.join([f'alg:{algorithm}'] + [str(f'{key}:{value}') for key, value in current_params.items()])
-            general_sum_reward_dict = general_average(experiment_info, result_df1, general_sum_reward_dict)
-            general_mean_reward_dict = general_average(experiment_info, result_df2, general_mean_reward_dict)
+            # experiment_info = '|'.join([f'alg:{algorithm}'] + [str(f'{key}:{value}') for key, value in current_params.items()])
+            experiment_info_key = len(general_sum_reward_dict) + 1
+            experiment_info_dict[experiment_info_key] = current_params
+            general_sum_reward_dict[experiment_info_key] = general_average(result_df1, general_sum_reward_dict)
+            general_mean_reward_dict[experiment_info_key] = general_average(result_df2, general_mean_reward_dict)
+            general_user_interaction_mean_per_day_dict[experiment_info_key] = user_interaction_counter_df.mean(axis=1)
+            general_user_interaction_sum_per_day_dict[experiment_info_key] = user_interaction_counter_df.mean(axis=1)
+            general_user_interaction_mean_per_actuator_dict[experiment_info_key] = user_interaction_counter_df.mean(
+                axis=0)
+            general_user_interaction_sum_per_actuator_dict[experiment_info_key] = user_interaction_counter_df.mean(
+                axis=0)
             # general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
             # general_cumulative_mean_reward_dict = general_average(experiment_info, result_df5,
             #                                                       general_cumulative_mean_reward_dict)
@@ -138,6 +151,17 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
         f'{principal_path}/experiment_general_results/general_sum_reward.csv', index=0)
     pd.DataFrame(general_mean_reward_dict).to_csv(
         f'{principal_path}/experiment_general_results/general_mean_reward.csv', index=0)
+    pd.DataFrame(experiment_info_dict).to_csv(
+        f'{principal_path}/experiment_general_results/experiment_info.csv', index=0)
+
+    pd.DataFrame(general_user_interaction_mean_per_day_dict).to_csv(
+        f'{principal_path}/experiment_general_results/general_user_interaction_mean_per_day.csv', index=0)
+    pd.DataFrame(general_user_interaction_mean_per_actuator_dict).to_csv(
+        f'{principal_path}/experiment_general_results/general_user_interaction_mean_per_actuator.csv', index=0)
+    pd.DataFrame(general_user_interaction_sum_per_day_dict).to_csv(
+        f'{principal_path}/experiment_general_results/general_user_interaction_sum_per_day.csv', index=0)
+    pd.DataFrame(general_user_interaction_sum_per_actuator_dict).to_csv(
+        f'{principal_path}/experiment_general_results/general_user_interaction_sum_per_actuator.csv', index=0)
     # pd.DataFrame(general_accuracy_dict).to_csv(
     #     f'{principal_path}/experiment_general_results/general_accuracy.csv', index=0)
     # pd.DataFrame(general_cumulative_mean_reward_dict).to_csv(

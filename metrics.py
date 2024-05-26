@@ -284,10 +284,9 @@ def average_trend_states(real_states_df: pd.DataFrame, recommended_states_df: pd
     return fig, real_data, rec_data
 
 
-def general_average(experiment_info, daily_value_df, general_dict={}):
+def general_average(daily_value_df, general_dict={}):
     if len(general_dict) == 0:
         general_dict['experiment_day'] = daily_value_df['experiment_day'].values.tolist()
     df = daily_value_df.copy()
     df.set_index('experiment_day', inplace=True)
-    general_dict[experiment_info] = df.mean(axis=1).values.tolist()
-    return general_dict
+    return df.mean(axis=1).values.tolist()

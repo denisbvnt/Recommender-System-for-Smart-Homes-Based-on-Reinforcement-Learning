@@ -129,13 +129,9 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
             general_mean_reward_dict[experiment_info_key] = general_average(result_df2, general_mean_reward_dict)
 
             general_user_interaction_mean_per_day_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').mean(axis=1)
-            # general_user_interaction_mean_per_day_dict['experiment_day'] = user_interaction_counter_df['experiment_day']
-            # general_user_interaction_mean_per_day_dict.set_index('experiment_day', inplace=True)
-            general_user_interaction_sum_per_day_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').mean(axis=1)
-            # general_user_interaction_sum_per_day_dict['experiment_day'] = user_interaction_counter_df['experiment_day']
-            # general_user_interaction_sum_per_day_dict.set_index('experiment_day', inplace=True)''
+            general_user_interaction_sum_per_day_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').sum(axis=1)
             general_user_interaction_mean_per_actuator_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').mean(axis=0)
-            general_user_interaction_sum_per_actuator_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').mean(axis=0)
+            general_user_interaction_sum_per_actuator_dict[experiment_info_key] = user_interaction_counter_df.set_index('experiment_day').sum(axis=0)
             # general_accuracy_dict = general_average(experiment_info, result_df3, general_accuracy_dict)
             # general_cumulative_mean_reward_dict = general_average(experiment_info, result_df5,
             #                                                       general_cumulative_mean_reward_dict)

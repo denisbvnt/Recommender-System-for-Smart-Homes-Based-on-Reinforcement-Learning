@@ -2,6 +2,11 @@
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
 
+# Recommendation Wall
+USE_WALL = True
+MAX_N = None
+SECS_IN_WALL = None
+
 # Random Search
 # Global
 ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm

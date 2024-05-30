@@ -11,7 +11,100 @@ from tools import DQN, ReplayBuffer
 from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE
 
 #TODO Estado será codificado ao ser recebido pelos agentes e decodificado na saída do agente
-class DQNAgent:
+
+
+class Agent:
+    local_nn = None
+    action_selector = None
+    recommendation_wall = {}
+
+    def step(self, observation, action, reward, next_state):
+        pass
+
+    def act(self, state):
+        """Take random action with probability epsilon, else take best action."""
+        state = torch.from_numpy(np.expand_dims(state, axis=0)).to(DEVICE)
+        self.local_nn.eval()
+        with torch.no_grad():
+            qs = self.local_nn(state)
+        action = self.action_selector.select(qs)
+        self.local_nn.train()
+        return action
+
+    def learn(self, experiences):
+        pass
+
+    def set_update_frequence(self, avg_reward):
+        pass
+
+    def wall(self, recommendation):
+        pass
+        # Decoda a última observação e a recomendação
+        # Verifica diferença do recomendado para a última observação
+        # Se a quantidade de recomendações que sobrarem for > 0
+        #   - Verifica os valores únicos para cada estado específico
+        #   - busca max_n
+        #   - busca sec_in_wall
+
+        # Para cada recomendação na lista derecomendações
+        #   - recupera code
+        #   - recupera value
+        #   timestamp = datetime.now()
+
+        # self.clear_wall(code=code, value=value_str)
+
+        # if code not in self.wall_recommendation.keys():
+        #     self.wall_recommendation[code] = {
+        #         value_str: {
+        #             'timestamp': str(timestamp),
+        #             'n': 0
+        #         }
+        #     }
+        # else:
+        #     if value_str in self.wall_recommendation[code]:
+        #         n = self.wall_recommendation[code][value_str]['n']
+        #         if n < max_n:
+        #             self.wall_recommendation[code][value_str]['n'] += 1
+        #         self.recommendation_list.remove({
+        #             'code': code,
+        #             'value': value
+        #         })
+        #     else:
+        #         if len(self.wall_recommendation[code]) + 1 >= (0.75 * unique_actions_dict[code]):
+        #             self.wall_recommendation[code].clear()
+        #
+        #         self.wall_recommendation[code][value_str] = {
+        #             'timestamp': str(timestamp),
+        #             'n': 0
+        #         }
+        #     if len(self.recommendation_list) > 0:
+        #         return True
+        #     else:
+        #         return False
+        # else:
+        #     return False
+
+    def clear_wall(self, code, value):
+        pass
+        # codes_in_wall = self.wall_recommendation.keys()
+        # values_in_wall = self.wall_recommendation[code].keys()
+        # if code in codes_in_wall and value in values_in_wall:
+        #     log.debug('2' * 100)
+        #     sec = int(getattr(settings, "SECONDS_IN_WALL"))
+        #     n = int(self.wall_recommendation[code][value]['n'])
+        #     timestamp = self.wall_recommendation[code][value]['timestamp']
+        #     delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=sec * (2 ** n))
+        #     now = datetime.now()
+        #     log.debug(f'NOW: {now} | DELETE: {delete_in}')
+        #     if now >= delete_in:
+        #         log.debug(F'delete value {value}')
+        #         self.wall_recommendation[code].pop(value)
+        #         if len(self.wall_recommendation[code]) == 0:
+        #             log.debug(F'delete code {code}')
+        #             self.wall_recommendation.pop(code)
+
+
+class DQNAgent(Agent):
     '''
     Deep Q-Network Agent
     '''
@@ -51,16 +144,6 @@ class DQNAgent:
                 experiences = self.memory.sample()
                 self.learn(experiences)
 
-    def act(self, state):
-        """Take random action with probability epsilon, else take best action."""
-        state = torch.from_numpy(np.expand_dims(state, axis=0)).to(DEVICE)
-        self.local_nn.eval()
-        with torch.no_grad():
-            qs = self.local_nn(state)
-        action = self.action_selector.select(qs)
-        self.local_nn.train()
-        return action
-
     def learn(self, experiences):
         states, actions, rewards, next_states = experiences
         loss_function = nn.MSELoss()
@@ -90,7 +173,7 @@ class DQNAgent:
 
 
 
-class DifferentialSemigradientNstepSarsa:
+class DifferentialSemigradientNstepSarsa(Agent):
     '''
     Differential Semi-gradient n-step SARSA Agent
     '''
@@ -121,16 +204,6 @@ class DifferentialSemigradientNstepSarsa:
             experiences = self.memory.sample()
             self.learn(experiences)
 
-    def act(self, state):
-        """Take random action with probability epsilon, else take best action."""
-        state = torch.from_numpy(np.expand_dims(state, axis=0)).to(DEVICE)
-        self.local_nn.eval()
-        with torch.no_grad():
-            qs = self.local_nn(state)
-        action = self.action_selector.select(qs)
-        self.local_nn.train()
-        return action
-
     def learn(self, experiences):
         states, actions, rewards, _ = experiences
         loss_function = nn.MSELoss()
@@ -151,9 +224,6 @@ class DifferentialSemigradientNstepSarsa:
         self.optimizer.zero_grad()
         loss.backward(retain_graph=True)
         self.optimizer.step()
-
-    def set_update_frequence(self, avg_reward):
-        pass
 
 
 def create_agents(alg_name, state_size, actuators_list, **params):

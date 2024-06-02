@@ -92,6 +92,7 @@ class StateEncoder:
 
     def decode(self, state):
         for device in self.to_encode:
+            # print(device, state[device])
             self.decoding_dict[device] = self.encoding_dict[device].__class__(map(reversed, self.encoding_dict[device].items()))
             state[device] = literal_eval(self.decoding_dict[device][state[device]])
         return pd.DataFrame([state])

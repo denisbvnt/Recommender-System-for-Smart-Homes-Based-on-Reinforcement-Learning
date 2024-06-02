@@ -73,17 +73,14 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                 agents[actuator_id].step(last_observation, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
 
-            # agents[actuator_id].recommend(state, environment)
+            actions[actuator_id], agents_recommended_state[actuator_id] = agents[actuator_id].recommend(state, observation.copy(), environment)
 
 
-            actions[actuator_id] = agents[actuator_id].act(state) # Agente seleciona a ação a ser feita sobre o estado atual St da casa
-            # Q: Verificar como as ações são aplicadas no estado do ambiente
-            environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
-            agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation.copy()).copy()
+            # actions[actuator_id] = agents[actuator_id].act(state) # Agente seleciona a ação a ser feita sobre o estado atual St da casa
+            # # Q: Verificar como as ações são aplicadas no estado do ambiente
+            # environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
+            # agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation.copy()).copy()
         recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
-        # TODO: Recommendation wall
-
-
         last_observation = observation.copy()
         last_state = state.copy()
         recommended_observation = environment.observation.copy()

@@ -4,8 +4,8 @@ PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
 
 # Recommendation Wall
 USE_WALL = True
-MAX_N = None
-SECS_IN_WALL = None
+MAX_N = 5
+SECS_IN_WALL = 30 * 60
 
 # Random Search
 # Global

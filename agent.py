@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+import pandas as pd
 import torch
 import random
 import torch.nn as nn
@@ -43,20 +44,40 @@ class Agent:
     def set_update_frequence(self, avg_reward):
         pass
 
-    def recommend(self, state, environment):
-        action = self.act(state)
+    def recommend(self, state, initial_observation, environment):
         actuator_id = environment.activated_actuator
-        previous_observation = environment.encoder.decode(environment.observation.copy())[actuator_id].values[0]['status']
-        environment.step(action)
-        recommendations = environment.encoder.decode(environment.observation.copy())[actuator_id].values[0]['status']
+        previous_observation = environment.observation.copy()
+
+        action = self.act(state)
+        recommendations = previous_observation.copy()
+        recommendations[actuator_id] = action
+
+        decoded_previous_observation = environment.encoder.decode(previous_observation.copy())
+        decoded_recommendations = environment.encoder.decode(recommendations.copy())
+
+        decoded_previous_actuator_state = {item['code']: item['value'] for item in decoded_previous_observation[actuator_id].values[0]['status']}
+        decoded_recommended_state = {item['code']: item['value'] for item in decoded_recommendations[actuator_id].values[0]['status']}
         result = []
-        for recommendation, observation in zip(recommendations, previous_observation):
-            if observation['code'] == recommendation['code'] and observation['value'] != recommendation['value']:
-                result.append(recommendation)
+        for code in decoded_recommended_state.keys():
+            if decoded_recommended_state[code] != decoded_previous_actuator_state[code]:
+                result.append({'code': code, 'value': decoded_recommended_state[code]})
         self.recommendation_list = result
         if USE_WALL:
             self.wall()
-        return self.recommendation_list
+
+        if len(self.recommendation_list) > 0:
+            decoded_previous_observation = decoded_previous_observation.squeeze()
+            recommendation_dict = {item['code']: item['value'] for item in self.recommendation_list}
+            for code in recommendation_dict.keys():
+                decoded_previous_actuator_state[code] = recommendation_dict[code]
+            definitive_action = {'status': [{'code': code, 'value': value} for code, value in decoded_previous_actuator_state.items()]}
+            decoded_previous_observation[actuator_id] = definitive_action
+            definitive_action = environment.encoder.encode(decoded_previous_observation.copy())[actuator_id]
+            environment.step(definitive_action)
+            recommended_state = environment.step(definitive_action, initial_observation.copy()).copy()
+            return action, recommended_state
+        else:
+            return action, state
 
     def wall(self):
         if len(self.recommendation_list) > 0:
@@ -105,17 +126,18 @@ class Agent:
 
     def clear_wall(self, code, value):
         codes_in_wall = self.recommendation_wall.keys()
-        values_in_wall = self.recommendation_wall[code].keys()
-        if code in codes_in_wall and value in values_in_wall:
-            sec = SECS_IN_WALL
-            n = int(self.recommendation_wall[code][value]['n'])
-            timestamp = self.recommendation_wall[code][value]['timestamp']
-            delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=sec * (2 ** n))
-            now = datetime.now()
-            if now >= delete_in:
-                self.recommendation_wall[code].pop(value)
-                if len(self.recommendation_wall[code]) == 0:
-                    self.recommendation_wall.pop(code)
+        if code in codes_in_wall:
+            values_in_wall = self.recommendation_wall[code].keys()
+            if value in values_in_wall:
+                sec = SECS_IN_WALL
+                n = int(self.recommendation_wall[code][value]['n'])
+                timestamp = self.recommendation_wall[code][value]['timestamp']
+                delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=sec * (2 ** n))
+                now = datetime.now()
+                if now >= delete_in:
+                    self.recommendation_wall[code].pop(value)
+                    if len(self.recommendation_wall[code]) == 0:
+                        self.recommendation_wall.pop(code)
 
 class DQNAgent(Agent):
     '''
@@ -145,6 +167,11 @@ class DQNAgent(Agent):
             self.unique_states.append(observation[self.dev_id])
             self.local_nn.update_output_layer(self.unique_states)
             self.target_nn.update_output_layer(self.unique_states)
+        # if action not in self.unique_states:
+        #     self.unique_states.append(action)
+        #     print(f'{self.dev_id} = {self.unique_states}')
+        #     self.local_nn.update_output_layer(self.unique_states)
+        #     self.target_nn.update_output_layer(self.unique_states)
 
         state = np.array(list(observation.values()))
         self.memory.add(state, action, reward, next_state)

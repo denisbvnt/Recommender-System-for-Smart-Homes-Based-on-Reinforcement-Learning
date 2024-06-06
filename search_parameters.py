@@ -10,7 +10,7 @@ from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumu
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N
 
 
-def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_name, experiment_path):
+def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
     general_accuracy_dict = {}
     general_sum_reward_dict = {}
     general_mean_reward_dict = {}
@@ -22,6 +22,8 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
     general_cumulative_mean_reward_dict = {}
     general_cumulative_accuracy_dict = {}
     general_cumulative_reward_dict = {}
+
+    device_list = actuators_list + sensors_list
 
     for algorithm in ALGORITHMS:
         if algorithm == 'DQN':
@@ -56,7 +58,7 @@ def parameters_searcher(historic, actuators_list, rooms_actuators_dict, dataset_
 
             # Run Experiment
             (recommended_states, real_states, rewards, routine_change_day,
-             user_interaction_counter_df) = experiment(historic, env, agents, SECS_TO_REC)
+             user_interaction_counter_df) = experiment(historic, env, agents, device_list, SECS_TO_REC)
 
             # Create dirs and files
             path = 'results'

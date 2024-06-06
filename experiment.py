@@ -1,15 +1,15 @@
 import copy
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 
 import numpy as np
 import pandas as pd
 
-from parameters import ROUTINE_CHANGE_IN_DAY
-from tools import StateEncoder
+from parameters import ROUTINE_CHANGE_IN_DAY, AGGREGATION_DAYS, USE_DEVICE_AGGREGATION, MAX_ACTUATORS
+from tools import StateEncoder, CorrelationClustering
 
 
 # TODO: Verificar tudo que está comentado com "Q:"
-def experiment(historic, environment, agents, secs_to_rec=None):
+def experiment(historic, environment, agents, device_list, secs_to_rec=None):
     # Define the day of the experiment that the routine is changed
     routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])
     routine_change_dt = historic[historic['timestamp'] > routine_change_dt].iloc[0]['timestamp']
@@ -32,7 +32,10 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                                 for exp_day in range(1, total_experimented_days+1)}
 
     last_state = None
-
+    actuators_list = list(agents.keys())
+    sensors_list = list(set(device_list) - set(actuators_list))
+    aggregation_model = CorrelationClustering(actuators_list=actuators_list,
+                                              sensors_list=sensors_list, max_actuators=MAX_ACTUATORS)
     actions = {actuator: None for actuator in list(agents.keys())}
     agents_recommended_state = {actuator: None for actuator in list(agents.keys())}
 
@@ -61,7 +64,10 @@ def experiment(historic, environment, agents, secs_to_rec=None):
 
         real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
 
-        for actuator_id in list(agents.keys()):
+        if USE_DEVICE_AGGREGATION:
+            actuators_list = aggregation_model.wakeup_devices(observation)
+
+        for actuator_id in actuators_list:
             environment.activated_actuator = actuator_id
             if t > 0:
                 reward = environment.get_reward(recommended_observation)
@@ -88,6 +94,16 @@ def experiment(historic, environment, agents, secs_to_rec=None):
 
         if (previous_date < current_dt.date()) or (current_dt == penultimate_dt):
             experimented_days = (current_dt.date() - first_dt.date()).days
+
+            if USE_DEVICE_AGGREGATION:
+                initial_aggregation_date = datetime.combine(date=(current_dt.date() - timedelta(days=AGGREGATION_DAYS)),
+                                                            time=time(0))
+                aggregation_df = pd.DataFrame(real_states.copy()).drop(['week_day', 'day_shift'], axis=1)
+                aggregation_df = aggregation_df[aggregation_df['timestamp'] >= initial_aggregation_date]
+                aggregation_df.drop('timestamp', axis=1, inplace=True)
+                aggregation_model.fit(aggregation_df)
+
+
             if current_dt == penultimate_dt:
                 experimented_days += 1
             end_time = datetime.now()

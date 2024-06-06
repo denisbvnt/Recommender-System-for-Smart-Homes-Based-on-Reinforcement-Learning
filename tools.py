@@ -8,7 +8,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 from ast import literal_eval
-from parameters import DEVICE
+from parameters import DEVICE, PRIMARY_STATES
 from sklearn.preprocessing import LabelEncoder
 
 
@@ -121,3 +121,46 @@ class ClassicStateEncoder:
         for device in self.to_encode:
             historic[device] = self.device_dict[device].inverse_transform(historic[device])
         return historic
+
+
+class CorrelationClustering:
+    def __init__(self, actuators_list, sensors_list, max_actuators):
+        self.correlation_matrix = pd.DataFrame()
+        self.is_fitted = False
+        self.last_observation = None
+        self.device_list = actuators_list + sensors_list
+        self.actuators_list = actuators_list
+        self.max_actuators = max_actuators
+
+    def fit(self, data):
+        new_data = self.data_treatment(data.copy())
+        time_interval_column = [column for column in new_data.columns if 'time' in column][0]
+        new_data = new_data.groupby(time_interval_column).mean().corr().abs()
+        new_data.fillna(0, inplace=True)
+        self.correlation_matrix = new_data
+        self.is_fitted = True
+
+    @staticmethod
+    def data_treatment(data):
+        columns_to_treat = data.select_dtypes([object]).columns.tolist()
+        for column in columns_to_treat:
+            data[column] = data[column].apply(lambda x: eval(x)['status'])
+            data[column] = data[column].apply(lambda items: [1 if item['value'] == 'ON' else 0
+                                                             for item in items
+                                                             if item['code'] in PRIMARY_STATES][0])
+        return data
+
+    def wakeup_devices(self, new_observation):
+        to_wakeup_devices = []
+        if self.is_fitted and self.last_observation is not None:
+            for device in self.device_list:
+                if self.last_observation[device] != new_observation[device]:
+                    to_wakeup_devices.extend(self.correlation_matrix[device]
+                                             .sort_values(ascending=False)[self.actuators_list]
+                                             [1:self.max_actuators+1].index.tolist())
+            self.last_observation = new_observation
+            return list(set(to_wakeup_devices))
+        else:
+            self.last_observation = new_observation
+            return self.actuators_list
+

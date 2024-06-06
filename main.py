@@ -29,14 +29,14 @@ def main():
         data_historic_path = '/'.join([initial_path, folder_name, 'historic.csv'])
         with open(data_info_path, "r") as file:
             json_txt = file.read()
-            historic_info = literal_eval(json_txt)
+            info = literal_eval(json_txt)
 
-        actuators_list = [device for (room, devices) in historic_info.items() if 'atuador' in devices
+        actuators_list = [device for (room, devices) in info.items() if 'atuador' in devices
                           for device in devices['atuador']]
-        sensors_list = [device for (room, devices) in historic_info.items() if 'sensor' in devices
+        sensors_list = [device for (room, devices) in info.items() if 'sensor' in devices
                         for device in devices['sensor']]
         device_list = actuators_list + sensors_list
-        rooms_actuators_dict = {room: devices['atuador'] for (room, devices) in historic_info.items()
+        rooms_actuators_dict = {room: devices['atuador'] for (room, devices) in info.items()
                                 if 'atuador' in devices}
 
         historic = pd.read_csv(data_historic_path, parse_dates=['timestamp'])
@@ -47,7 +47,8 @@ def main():
             historic = sincos_transformation(data=historic,
                                              columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'], drop=True)
 
-        parameters_searcher(historic=historic, actuators_list=actuators_list, rooms_actuators_dict=rooms_actuators_dict,
+        parameters_searcher(historic=historic, actuators_list=actuators_list, sensors_list=sensors_list,
+                            rooms_actuators_dict=rooms_actuators_dict,
                             dataset_name=folder_name, experiment_path=experiment_path)
 
 

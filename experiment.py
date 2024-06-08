@@ -64,8 +64,8 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
 
         real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
 
-        if USE_DEVICE_AGGREGATION:
-            actuators_list = aggregation_model.wakeup_devices(observation)
+        # if USE_DEVICE_AGGREGATION:
+        #     actuators_list = aggregation_model.wakeup_devices(observation)
 
         for actuator_id in actuators_list:
             environment.activated_actuator = actuator_id
@@ -94,16 +94,14 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
 
         if (previous_date < current_dt.date()) or (current_dt == penultimate_dt):
             experimented_days = (current_dt.date() - first_dt.date()).days
-
-            if USE_DEVICE_AGGREGATION:
-                initial_aggregation_date = datetime.combine(date=(current_dt.date() - timedelta(days=AGGREGATION_DAYS)),
-                                                            time=time(0))
-                aggregation_df = pd.DataFrame(real_states.copy()).drop(['week_day', 'day_shift'], axis=1)
-                aggregation_df = aggregation_df[aggregation_df['timestamp'] >= initial_aggregation_date]
-                aggregation_df.drop('timestamp', axis=1, inplace=True)
-                aggregation_model.fit(aggregation_df)
-
-
+            # if USE_DEVICE_AGGREGATION:
+            #     initial_aggregation_date = datetime.combine(date=(current_dt.date() - timedelta(days=AGGREGATION_DAYS)),
+            #                                                 time=time(0))
+            #     aggregation_df = pd.DataFrame(real_states.copy()).drop(['week_day', 'day_shift'], axis=1)
+            #     aggregation_df = aggregation_df[aggregation_df['timestamp'] >= initial_aggregation_date]
+            #     aggregation_df.drop('timestamp', axis=1, inplace=True)
+            #     aggregation_model.fit(aggregation_df)
+            #
             if current_dt == penultimate_dt:
                 experimented_days += 1
             end_time = datetime.now()

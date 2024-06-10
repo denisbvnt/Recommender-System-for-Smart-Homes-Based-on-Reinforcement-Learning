@@ -2,11 +2,6 @@
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
 
-# Aggregation
-USE_DEVICE_AGGREGATION = False
-AGGREGATION_DAYS = 7
-MAX_ACTUATORS = 5
-
 # Recommendation Wall
 USE_WALL = True
 MAX_N = 5

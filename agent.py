@@ -15,7 +15,7 @@ from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MA
     USE_WALL, SECS_IN_WALL, MAX_N
 
 
-#TODO Estado será codificado ao ser recebido pelos agentes e decodificado na saída do agente
+#TODO: Verificar essa Wall
 
 
 class Agent:

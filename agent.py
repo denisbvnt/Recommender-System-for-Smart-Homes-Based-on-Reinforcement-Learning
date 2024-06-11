@@ -45,6 +45,7 @@ class Agent:
         pass
 
     def recommend(self, state, initial_observation, environment):
+        # TODO: Verificar se Single-state tá funcionando
         actuator_id = environment.activated_actuator
         previous_observation = environment.observation.copy()
 
@@ -64,6 +65,7 @@ class Agent:
         self.recommendation_list = result
         if USE_WALL:
             self.wall()
+            print(f'{actuator_id}= {self.recommendation_wall}')
 
         if len(self.recommendation_list) > 0:
             decoded_previous_observation = decoded_previous_observation.squeeze()
@@ -80,31 +82,32 @@ class Agent:
             return action, state
 
     def wall(self):
+        # TODO: Testar recommendation Wall
         if len(self.recommendation_list) > 0:
             max_n = MAX_N
             for recommendation in self.recommendation_list:
                 code = recommendation['code']
                 value = recommendation['value']
-                value_str = str(value).lower()
+                # value_str = str(value).lower()
                 timestamp = datetime.now()
 
-                self.clear_wall(code=code, value=value_str)
+                self.clear_wall(code=code, value=value)
 
                 if recommendation['code'] not in self.recommendation_wall.keys():
                     self.unique_actions_dict[code] = set()
                     self.unique_actions_dict[code].add(value)
                     self.recommendation_wall[code] = {
-                        value_str: {
+                        value: {
                             'timestamp': str(timestamp),
                             'n': 0
                         }
                     }
                 else:
                     self.unique_actions_dict[code].add(value)
-                    if value_str in self.recommendation_wall[code]:
-                        n = self.recommendation_wall[code][value_str]['n']
+                    if value in self.recommendation_wall[code]:
+                        n = self.recommendation_wall[code][value]['n']
                         if n < max_n:
-                            self.recommendation_wall[code][value_str]['n'] += 1
+                            self.recommendation_wall[code][value]['n'] += 1
                         self.recommendation_list.remove({
                             'code': code,
                             'value': value
@@ -113,7 +116,7 @@ class Agent:
                         if len(self.recommendation_wall[code]) + 1 >= (0.75 * len(self.unique_actions_dict[code])):
                             self.recommendation_wall[code].clear()
 
-                        self.recommendation_wall[code][value_str] = {
+                        self.recommendation_wall[code][value] = {
                             'timestamp': str(timestamp),
                             'n': 0
                         }

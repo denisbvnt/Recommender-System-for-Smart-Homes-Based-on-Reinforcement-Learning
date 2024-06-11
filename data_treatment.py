@@ -1,6 +1,11 @@
+import re
+
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
+
+from parameters import PRIMARY_STATES
+
 
 def time_interval(dt, minutes=10):
     total_seconds = timedelta(hours=dt.hour, minutes=dt.minute, seconds=dt.second).total_seconds()
@@ -54,3 +59,26 @@ def sincos_transformation(data, columns, drop=False):
     if drop:
         df.drop(columns, axis=1, inplace=True)
     return df
+
+
+def filter_status(input_string):
+    # Construir a regex dinamicamente a partir da lista de códigos
+    codes_pattern = "|".join(PRIMARY_STATES)
+    regex = fr"\{{'code': '(?:{codes_pattern})', 'value': '[^']+'\}}"
+
+    # Encontrar todas as ocorrências que correspondem à regex
+    matches = re.findall(regex, input_string)
+
+    # Construir a nova string com os elementos encontrados
+    filtered_status = "{'status': [" + ", ".join(matches) + "]}"
+
+    return filtered_status
+
+
+def multiple_to_single_state(data):
+    for column in data.drop('timestamp', axis=1).columns:
+        data[column] = data[column].apply(filter_status)
+    filter_duplicated_states = ((data.drop('timestamp', axis=1) != data.drop('timestamp', axis=1).shift(1))
+                                .sum(axis=1) > 0)
+    data = data[filter_duplicated_states].reset_index(drop=True)
+    return data

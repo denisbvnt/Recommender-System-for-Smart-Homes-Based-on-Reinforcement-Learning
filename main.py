@@ -2,9 +2,9 @@ import os
 from ast import literal_eval
 from datetime import datetime
 
-from parameters import INTERVAL_TIME_MINUTES, SINCOS
+from parameters import INTERVAL_TIME_MINUTES, SINCOS, STATE_TYPE
 import pandas as pd
-from data_treatment import create_dt_variables, sincos_transformation
+from data_treatment import create_dt_variables, sincos_transformation, multiple_to_single_state
 from search_parameters import parameters_searcher
 
 
@@ -40,6 +40,10 @@ def main():
                                 if 'atuador' in devices}
 
         historic = pd.read_csv(data_historic_path, parse_dates=['timestamp'])
+
+        if STATE_TYPE == 'single_state':
+            historic = multiple_to_single_state(historic)
+
         historic = create_dt_variables(data=historic, dt_column='timestamp', device_list=device_list, drop=False,
                                        timestep_minutes=INTERVAL_TIME_MINUTES)
 

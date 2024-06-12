@@ -20,6 +20,7 @@ from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MA
 
 class Agent:
     local_nn = None
+    dev_id = None
     action_selector = None
     recommendation_list = []
     recommendation_wall = {}
@@ -45,7 +46,6 @@ class Agent:
         pass
 
     def recommend(self, state, initial_observation, environment):
-        # TODO: Verificar se Single-state tá funcionando
         actuator_id = environment.activated_actuator
         previous_observation = environment.observation.copy()
 
@@ -63,9 +63,9 @@ class Agent:
             if decoded_recommended_state[code] != decoded_previous_actuator_state[code]:
                 result.append({'code': code, 'value': decoded_recommended_state[code]})
         self.recommendation_list = result
-        if USE_WALL:
-            self.wall()
-            print(f'{actuator_id}= {self.recommendation_wall}')
+        if USE_WALL and len(self.recommendation_list) > 0:
+            self.wall(environment.timestamp)
+            print(f'{actuator_id} = {self.recommendation_wall}')
 
         if len(self.recommendation_list) > 0:
             decoded_previous_observation = decoded_previous_observation.squeeze()
@@ -81,24 +81,23 @@ class Agent:
         else:
             return action, state
 
-    def wall(self):
+    def wall(self, current_timestamp):
         # TODO: Testar recommendation Wall
         if len(self.recommendation_list) > 0:
-            max_n = MAX_N
             for recommendation in self.recommendation_list:
                 code = recommendation['code']
                 value = recommendation['value']
                 # value_str = str(value).lower()
-                timestamp = datetime.now()
 
-                self.clear_wall(code=code, value=value)
+                if len(self.recommendation_wall) > 0:
+                    self.clear_wall(code=code, value=value, current_timestamp=current_timestamp)
 
-                if recommendation['code'] not in self.recommendation_wall.keys():
+                if code not in self.recommendation_wall.keys():
                     self.unique_actions_dict[code] = set()
                     self.unique_actions_dict[code].add(value)
                     self.recommendation_wall[code] = {
                         value: {
-                            'timestamp': str(timestamp),
+                            'timestamp': str(current_timestamp),
                             'n': 0
                         }
                     }
@@ -106,7 +105,7 @@ class Agent:
                     self.unique_actions_dict[code].add(value)
                     if value in self.recommendation_wall[code]:
                         n = self.recommendation_wall[code][value]['n']
-                        if n < max_n:
+                        if n < MAX_N:
                             self.recommendation_wall[code][value]['n'] += 1
                         self.recommendation_list.remove({
                             'code': code,
@@ -117,7 +116,7 @@ class Agent:
                             self.recommendation_wall[code].clear()
 
                         self.recommendation_wall[code][value] = {
-                            'timestamp': str(timestamp),
+                            'timestamp': str(current_timestamp),
                             'n': 0
                         }
             if len(self.recommendation_list) > 0:
@@ -127,17 +126,16 @@ class Agent:
         else:
             return False
 
-    def clear_wall(self, code, value):
-        codes_in_wall = self.recommendation_wall.keys()
+    def clear_wall(self, code, value, current_timestamp):
+        codes_in_wall = list(self.recommendation_wall.keys())
         if code in codes_in_wall:
-            values_in_wall = self.recommendation_wall[code].keys()
+            values_in_wall = list(self.recommendation_wall[code].keys())
             if value in values_in_wall:
                 sec = SECS_IN_WALL
                 n = int(self.recommendation_wall[code][value]['n'])
                 timestamp = self.recommendation_wall[code][value]['timestamp']
                 delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=sec * (2 ** n))
-                now = datetime.now()
-                if now >= delete_in:
+                if current_timestamp >= delete_in:
                     self.recommendation_wall[code].pop(value)
                     if len(self.recommendation_wall[code]) == 0:
                         self.recommendation_wall.pop(code)

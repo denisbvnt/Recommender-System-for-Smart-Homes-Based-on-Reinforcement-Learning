@@ -10,6 +10,7 @@ class Environment:
         self.observation = None  # Initialize observation as empty
         self.state = None  # Initialize state as empty
         self.activated_actuator = None  # Atuador que está ativado no momento
+        self.timestamp = None
         self.encoder = StateEncoder()
 
     def get_reward(self, recommended_observation):
@@ -32,6 +33,8 @@ class Environment:
         return reward/n_states
 
     def user_interaction(self, interaction_observation):
+        self.timestamp = interaction_observation['timestamp']
+        interaction_observation.drop('timestamp', axis=0, inplace=True)
         interaction_observation = self.encoder.encode(interaction_observation)
         # Modifica a observação e estado para depois da interação do usuário
         self.observation = interaction_observation.copy()

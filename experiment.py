@@ -50,12 +50,13 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
             i += 1
         else:
             current_dt = current_dt + timedelta(seconds=secs_to_rec)
+        print('\n' * 3)
         time.sleep(1)
 
         if current_dt == routine_change_dt:
             routine_change_experimented_day = experimented_days
 
-        current_state = historic[historic['timestamp'] <= current_dt].drop('timestamp', axis=1).iloc[-1]
+        current_state = historic[historic['timestamp'] <= current_dt].iloc[-1]
         environment.user_interaction(current_state) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
         state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
         observation = environment.observation.copy()

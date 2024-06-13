@@ -15,7 +15,7 @@ from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MA
     USE_WALL, SECS_IN_WALL, MAX_N
 
 
-#TODO: Verificar essa Wall
+# TODO: Faz sentido salvar uma ação diferente da que foi realizada?
 
 
 class Agent:
@@ -46,6 +46,7 @@ class Agent:
         pass
 
     def recommend(self, state, initial_observation, environment):
+        # TODO: Verificar se o retorno tá certo
         actuator_id = environment.activated_actuator
         previous_observation = environment.observation.copy()
 
@@ -64,8 +65,7 @@ class Agent:
                 result.append({'code': code, 'value': decoded_recommended_state[code]})
         self.recommendation_list = result
         if USE_WALL and len(self.recommendation_list) > 0:
-            self.wall(environment.timestamp)
-            print(f'{actuator_id} = {self.recommendation_wall}')
+            self.wall(environment.current_timestamp)
 
         if len(self.recommendation_list) > 0:
             decoded_previous_observation = decoded_previous_observation.squeeze()
@@ -82,7 +82,6 @@ class Agent:
             return action, state
 
     def wall(self, current_timestamp):
-        # TODO: Testar recommendation Wall
         if len(self.recommendation_list) > 0:
             for recommendation in self.recommendation_list:
                 code = recommendation['code']

@@ -23,8 +23,10 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
 
     # Evaluation Metrics
     experiment_day_rewards = {actuator: [] for actuator in list(agents.keys())}
+    experiment_day_accuracy = {actuator: [] for actuator in list(agents.keys())}
     last_average_reward = {actuator: None for actuator in list(agents.keys())}
     dayli_reward_dict = {actuator_id: [] for actuator_id in list(agents.keys()) + ['experiment_day']}
+    dayli_accuracy_dict = {actuator_id: [] for actuator_id in list(agents.keys()) + ['experiment_day']}
     real_states = []
     recommended_states = []
     user_interaction_counter = {exp_day: {actuator: 0 for actuator in list(agents.keys())}
@@ -50,8 +52,6 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
             i += 1
         else:
             current_dt = current_dt + timedelta(seconds=secs_to_rec)
-        print('\n' * 3)
-        time.sleep(1)
 
         if current_dt == routine_change_dt:
             routine_change_experimented_day = experimented_days
@@ -66,11 +66,13 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
         for actuator_id in actuators_list:
             environment.activated_actuator = actuator_id
             if t > 0:
-                reward = environment.get_reward(recommended_observation)
+                reward, accuracy = environment.get_reward3(recommended_observation)
                 if reward < 1 and experimented_days < total_experimented_days:
                     user_interaction_counter[experimented_days + 1][actuator_id] += 1
 
                 experiment_day_rewards[actuator_id].append(reward)
+                experiment_day_accuracy[actuator_id].append(accuracy)
+
                 agents[actuator_id].step(last_observation, actions[actuator_id], reward,
                                          agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
 
@@ -100,17 +102,22 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
 
             dayli_reward_dict['experiment_day'] += (np.ones(len(list(experiment_day_rewards.values())[0]),
                                                             dtype=int) * experimented_days).tolist()
+            dayli_accuracy_dict['experiment_day'] = experimented_days
             for actuator_id in list(agents.keys()):
-                last_average_reward[actuator_id] = np.mean(experiment_day_rewards[actuator_id])
-                print(f'{actuator_id} => Day avg reward: {last_average_reward[actuator_id]} | '
-                      f'Cumulative avg reward: {float(agents[actuator_id].reward_avg)} '
-                      f'Param: {agents[actuator_id].action_selector.get_param()} | '
+                last_average_reward = np.mean(experiment_day_rewards[actuator_id])
+                last_accuracy = np.mean(experiment_day_accuracy[actuator_id])
+                print(f'{actuator_id}{" "*(35-len(actuator_id))}=> Day avg reward: {last_average_reward:.5f} | '
+                      f'Cumulative avg reward: {float(agents[actuator_id].reward_avg):.5f} | '
+                      f'Acc: {last_accuracy:.5f} | '
+                      f'Param: {agents[actuator_id].action_selector.get_param():.5f} | '
                       f'Up freq: {agents[actuator_id].update_frequence} | '
                       f'UI: {user_interaction_counter[experimented_days][actuator_id]}')
                 dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
-                agents[actuator_id].action_selector.set_param(last_average_reward[actuator_id])
-                agents[actuator_id].set_update_frequence(last_average_reward[actuator_id])
+                dayli_accuracy_dict[actuator_id] = last_accuracy
+                agents[actuator_id].action_selector.set_param(last_average_reward)
+                agents[actuator_id].set_update_frequence(last_average_reward)
                 experiment_day_rewards[actuator_id] = []
+                experiment_day_accuracy[actuator_id] = []
             start_time = datetime.now()
         previous_date = current_dt.date()
     recommended_states_df = pd.DataFrame(recommended_states)

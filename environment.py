@@ -10,30 +10,84 @@ class Environment:
         self.observation = None  # Initialize observation as empty
         self.state = None  # Initialize state as empty
         self.activated_actuator = None  # Atuador que está ativado no momento
-        self.timestamp = None
+        self.current_timestamp = None
+        self.last_timestamp = None
         self.encoder = StateEncoder()
 
     def get_reward(self, recommended_observation):
-        # Se errar o estado primário, a recompensa é 0, caso acerte, a recompensa é no mínimo 1/tamanho_do_estado
+        # RECOMPENSA POSITIVA
+        # Se errar o estado primário, a recompensa é 0
+        # Caso acerte, a recompensa aumenta em (1/tamanho_do_estado) a cada acerto de estado específico
+        # Recompensa entre 0 e 1
         reward = 0
+        hits = 0
         decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
         decoded_observation = self.encoder.decode(self.observation.copy())
         # Cálculo de recompensa
         decoded_observation_to_act = decoded_observation[self.activated_actuator][0]['status']
         recommended_states_to_act = decoded_recommended_observation[self.activated_actuator][0]['status']
-        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
-            if recommended_state['code'] in PRIMARY_STATES:
-                if real_state['value'] != recommended_state['value']:
-                    return 0
-                else:
-                    reward += 1
-            elif real_state['value'] == recommended_state['value']:
-                reward += 1
         n_states = len(recommended_states_to_act)
-        return reward/n_states
+        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
+            if real_state['value'] != recommended_state['value']:
+                if recommended_state['code'] in PRIMARY_STATES:
+                    return 0, 0
+            else:
+                reward += 1 / n_states
+                hits += 1 / n_states
+        return reward, hits
+
+    def get_reward2(self, recommended_observation):
+        # RECOMPENSA NEGATIVA
+        # Se errar o estado primário, a recompensa é -1
+        # Caso acerte, a recompensa aumenta em (1/tamanho_do_estado)
+        # Recompensa entre -1 e 0
+        reward = -1
+        hits = 0
+        decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
+        decoded_observation = self.encoder.decode(self.observation.copy())
+        # Cálculo de recompensa
+        decoded_observation_to_act = decoded_observation[self.activated_actuator][0]['status']
+        recommended_states_to_act = decoded_recommended_observation[self.activated_actuator][0]['status']
+        n_states = len(recommended_states_to_act)
+        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
+            if real_state['value'] != recommended_state['value']:
+                if recommended_state['code'] in PRIMARY_STATES:
+                    return 0, 0
+            else:
+                reward += 1 / n_states
+                hits += 1 / n_states
+        return reward, hits
+
+    def get_reward3(self, recommended_observation):
+        # RECOMPENSA BASEADA NO TEMPO DE EVENTO
+        # Caso erre o estado primário recebe minutos_passados/tamanho_do_estado
+        # Caso acerte o estado primário recebe: (qntd_acertos * ((minutos_passados*multiplicador)/tamanho_do_estado))
+        #                                      +(qntd_erros * (minutos_passados/tamanho_do_estado))
+        # Recompensa entre minutos_passados/tamanho_do_estado e minutos_passados*multiplicador
+        reward = 0
+        hits = 0
+        multiplier = 2
+        passed_minutes = (self.current_timestamp - self.last_timestamp).total_seconds() / 60
+        decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
+        decoded_observation = self.encoder.decode(self.observation.copy())
+        # Cálculo de recompensa
+        decoded_observation_to_act = decoded_observation[self.activated_actuator][0]['status']
+        recommended_states_to_act = decoded_recommended_observation[self.activated_actuator][0]['status']
+        n_states = len(recommended_states_to_act)
+        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
+            if real_state['value'] != recommended_state['value']:
+                if recommended_state['code'] in PRIMARY_STATES:
+                    return passed_minutes / n_states, 0
+                else:
+                    reward += passed_minutes / n_states
+            else:
+                reward += (passed_minutes * multiplier) / n_states
+                hits += 1 / n_states
+        return reward, hits
 
     def user_interaction(self, interaction_observation):
-        self.timestamp = interaction_observation['timestamp']
+        self.last_timestamp = self.current_timestamp
+        self.current_timestamp = interaction_observation['timestamp']
         interaction_observation.drop('timestamp', axis=0, inplace=True)
         interaction_observation = self.encoder.encode(interaction_observation)
         # Modifica a observação e estado para depois da interação do usuário

@@ -1,12 +1,12 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
-STATE_TYPE = 'multi_state'
+STATE_TYPE = 'single_state'
 
 # Recommendation Wall
 USE_WALL = True
 MAX_N = 5
-SECS_IN_WALL = 30 * 60
+SECS_IN_WALL = 60
 
 # Random Search
 # Global

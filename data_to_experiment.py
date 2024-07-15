@@ -8,6 +8,10 @@ import ast
 import re
 from datetime import datetime, timedelta
 
+from matplotlib import pyplot as plt
+import seaborn as sns
+
+from data_treatment import multiple_to_single_state, time_interval
 
 def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_column: str, time_column: str,
                    approach: str = 'simple_state') -> pd.DataFrame:
@@ -119,6 +123,21 @@ def main():
         if stype not in info_data[space]:
             info_data[space][stype] = devs
     transational_df = transform(raw_data)
+
+
+    single_state_df = multiple_to_single_state(transational_df.copy())
+    for column in single_state_df.drop('timestamp', axis=1).columns:
+        single_state_df[column] = single_state_df[column].apply(lambda state: 1 if "'value': 'ON'" in state else 0)
+    single_state_df['time_interval'] = single_state_df['timestamp'].apply(lambda dt: time_interval(dt=dt, minutes=60))
+
+    routine_map = single_state_df.drop('timestamp', axis=1).groupby('time_interval').sum().T
+    routine_map.sort_index(inplace=True)
+    fig = plt.figure(figsize=(24, 8))
+    sns.heatmap(routine_map, vmin=0, vmax=routine_map.max().max(), annot=True, cmap='hot', fmt='.0f',
+                linecolor='black')
+    plt.xlabel('Hora do dia')
+    fig.savefig(save_in + 'routine_heatmap.png', dpi=300)
+
 
     # Salvando histórico
     transational_df.to_csv(save_in + 'historic.csv')

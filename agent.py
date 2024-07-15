@@ -86,7 +86,6 @@ class Agent:
             for recommendation in self.recommendation_list:
                 code = recommendation['code']
                 value = recommendation['value']
-                # value_str = str(value).lower()
 
                 if len(self.recommendation_wall) > 0:
                     self.clear_wall(code=code, value=value, current_timestamp=current_timestamp)

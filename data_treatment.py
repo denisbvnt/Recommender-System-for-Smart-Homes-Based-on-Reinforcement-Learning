@@ -67,7 +67,7 @@ def filter_status(input_string):
     regex = fr"\{{'code': '(?:{codes_pattern})', 'value': '[^']+'\}}"
 
     # Encontrar todas as ocorrências que correspondem à regex
-    matches = re.findall(regex, input_string)
+    matches = re.findall(regex, str(input_string))
 
     # Construir a nova string com os elementos encontrados
     filtered_status = "{'status': [" + ", ".join(matches) + "]}"

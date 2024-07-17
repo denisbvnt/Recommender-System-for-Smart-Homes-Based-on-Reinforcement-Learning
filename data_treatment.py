@@ -1,9 +1,7 @@
 import re
-
 import pandas as pd
 import numpy as np
-from datetime import datetime, timedelta
-
+from datetime import timedelta
 from parameters import PRIMARY_STATES
 
 

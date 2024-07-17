@@ -10,8 +10,9 @@
 
 import pandas as pd
 import numpy as np
+import seaborn as sns
 import matplotlib.pyplot as plt
-from data_treatment import time_to_interval
+from data_treatment import time_to_interval, multiple_to_single_state, time_interval
 from parameters import ROUTINE_CHANGE_IN_DAY
 
 #TODO Adaptar métricas para o sistema multiestado
@@ -290,3 +291,41 @@ def general_average(daily_value_df, general_dict={}):
     df = daily_value_df.copy()
     df.set_index('experiment_day', inplace=True)
     return df.mean(axis=1).values.tolist()
+
+
+def device_activation_heatmap(data, saving_path):
+    single_state_df = multiple_to_single_state(data.copy())
+    for column in single_state_df.drop('timestamp', axis=1).columns:
+        single_state_df[column] = single_state_df[column].apply(lambda state: 1 if "'value': 'ON'" in state else 0)
+    total_days = round((single_state_df['timestamp'].max() - single_state_df['timestamp'].min()).total_seconds()/86400)
+    single_state_df['time_interval'] = single_state_df['timestamp'].apply(lambda dt: time_interval(dt=dt, minutes=60))
+    routine_map = single_state_df.drop('timestamp', axis=1).groupby('time_interval').sum().T / total_days
+    routine_map.sort_index(inplace=True)
+    fig = plt.figure(figsize=(40, 12))
+    fig.subplots_adjust(left=0.2)
+    heatmap = sns.heatmap(routine_map, vmin=0, vmax=routine_map.max().max(), annot=True, cmap='Blues', fmt='.2f',
+                          linecolor='black', annot_kws={'size': 22, 'weight': 'heavy'})
+    heatmap.collections[0].colorbar.ax.tick_params(labelsize=22)
+    plt.xticks(fontsize=22)
+    plt.yticks(fontsize=22)
+    plt.xlabel('Hora do dia', fontsize=22)
+    fig.savefig(saving_path + 'device_activation_heatmap.png', dpi=500)
+
+
+def device_change_heatmap(data, saving_path):
+    df = data.copy()
+    df = pd.concat([df['timestamp'], (df.drop('timestamp', axis=1).shift(1) != df.drop('timestamp', axis=1))],
+                   axis=1)
+    total_days = round((df['timestamp'].max() - df['timestamp'].min()).total_seconds()/86400)
+    df['time_interval'] = df['timestamp'].apply(lambda dt: time_interval(dt=dt, minutes=60))
+    routine_map = df.drop('timestamp', axis=1).groupby('time_interval').sum().T / total_days
+    routine_map.sort_index(inplace=True)
+    fig = plt.figure(figsize=(40, 12))
+    fig.subplots_adjust(left=0.2)
+    heatmap = sns.heatmap(routine_map, vmin=0, vmax=routine_map.max().max(), annot=True, cmap='Blues', fmt='.2f',
+                          linecolor='black', annot_kws={'size': 22, 'weight': 'heavy'})
+    heatmap.collections[0].colorbar.ax.tick_params(labelsize=22)
+    plt.xticks(fontsize=22)
+    plt.yticks(fontsize=22)
+    plt.xlabel('Hora do dia', fontsize=22)
+    fig.savefig(saving_path + 'device_change_heatmap.png', dpi=500)

@@ -6,7 +6,7 @@ import os
 import ast
 import re
 from datetime import datetime
-from metrics import device_activation_heatmap, device_change_heatmap
+from metrics import device_activation_heatmap, device_change_heatmap, device_percentual_activation_heatmap
 
 
 def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_column: str, time_column: str,
@@ -38,7 +38,7 @@ def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_col
     sys.stdout.write('\r')
     historic = pd.DataFrame(historic)
     if approach == 'simple_state':
-        for column in historic.drop('timestamp', axis=1):
+        for column in columns:
             unique_values = historic[column][historic[column].notna()].unique()
             if historic[column].isna().sum() > 0:
                 last_null = historic[column].isna()[historic[column].isna()].index.max() + 1
@@ -50,7 +50,7 @@ def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_col
                         first_non_null_state = first_non_null_state.replace(first_non_null_state, unique_values[0])
                 historic[column] = historic[column].fillna(first_non_null_state)
     elif approach == 'multiple_state':
-        for column in historic.drop('timestamp', axis=1):
+        for column in columns:
             if historic[column].isna().sum() > 0:
                 last_null = historic[column].isna()[historic[column].isna()].index.max()
                 first_non_null_state = historic[column][last_null + 1]
@@ -62,6 +62,7 @@ def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_col
             historic[column] = historic[column].apply(remove_message_timestamp)
             historic[column] = historic[column].apply(ast.literal_eval)
     historic.reset_index(drop=True, inplace=True)
+    historic = historic[(historic.shift(1) != historic).sum(axis=1) > 1].reset_index(drop=True)
     return historic
 
 
@@ -122,6 +123,7 @@ def main():
 
     device_activation_heatmap(transational_df, save_in)
     device_change_heatmap(transational_df, save_in)
+    device_percentual_activation_heatmap(transational_df, save_in)
 
     # Salvando histórico
     transational_df.to_csv(save_in + 'historic.csv')

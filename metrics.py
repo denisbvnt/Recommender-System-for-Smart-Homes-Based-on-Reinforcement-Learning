@@ -12,6 +12,8 @@ import pandas as pd
 import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
+
 from data_treatment import time_to_interval, multiple_to_single_state, time_interval
 from parameters import ROUTINE_CHANGE_IN_DAY
 
@@ -352,4 +354,41 @@ def device_percentual_activation_heatmap(data, saving_path):
     plt.xticks(fontsize=22)
     plt.yticks(fontsize=22)
     plt.xlabel('Hora do dia', fontsize=22)
+    fig.savefig(saving_path + 'device_percentual_activation_heatmap.png', dpi=300)
+
+
+def device_percentual_activation_heatmap2(data, saving_path):
+    single_state_df = multiple_to_single_state(data.copy())
+    for column in single_state_df.drop('timestamp', axis=1).columns:
+        single_state_df[column] = single_state_df[column].apply(lambda state: 1 if "'value': 'ON'" in state else 0)
+    total_days = round((single_state_df['timestamp'].max() - single_state_df['timestamp'].min()).total_seconds()/86400)
+    single_state_df['time_interval'] = single_state_df['timestamp'].apply(lambda dt: time_interval(dt=dt, minutes=60))
+
+    df = pd.concat([data['timestamp'], (data.drop('timestamp', axis=1).shift(1) != data.drop('timestamp', axis=1))],
+                   axis=1)
+    df['time_interval'] = df['timestamp'].apply(lambda dt: time_interval(dt=dt, minutes=60))
+    events_per_hour = df.drop('timestamp', axis=1).groupby('time_interval').sum().T.sum()
+    average_events_per_hour = events_per_hour #round(events_per_hour / total_days, 2)
+    routine_map = (single_state_df.drop('timestamp', axis=1).groupby('time_interval').sum().T / events_per_hour)
+    routine_map.sort_index(inplace=True)
+    fig, ax = plt.subplots(figsize=(40, 12))
+    fig.subplots_adjust(left=0.2)
+    fmt = lambda x, pos: '{:.0%}'.format(x)
+    heatmap = sns.heatmap(routine_map, ax=ax, vmin=0, vmax=routine_map.max().max(), annot=True, cmap='Blues', fmt='.2%',
+                          linecolor='black', annot_kws={'size': 16, 'weight': 'heavy'},
+                          cbar_kws={'format': FuncFormatter(fmt)})
+    ax_bottom = ax.twiny()
+    ax_bottom.set_xlabel('Quantidade de eventos ocorridos em cada intervalo de hora do dia', fontsize=22, labelpad=15)
+    ax_bottom.set_xlim(ax.get_xlim())
+    ax_bottom.set_xticks(ax.get_xticks())
+    ax_bottom.xaxis.set_ticks_position('bottom')
+    ax_bottom.xaxis.set_label_position('bottom')
+    ax_bottom.set_xticklabels(average_events_per_hour.values, fontsize=22)
+    ax.set_xlabel('Hora do dia', fontsize=22, labelpad=15)
+    ax.xaxis.set_ticks_position('top')
+    ax.xaxis.set_label_position('top')
+    ax.set_xticklabels(routine_map.columns, fontsize=22)
+    ax.set_yticklabels(routine_map.index, fontsize=22)
+    ax_bottom.spines[['left', 'right']].set_visible(False)
+    heatmap.collections[0].colorbar.ax.tick_params(labelsize=22)
     fig.savefig(saving_path + 'device_percentual_activation_heatmap.png', dpi=300)

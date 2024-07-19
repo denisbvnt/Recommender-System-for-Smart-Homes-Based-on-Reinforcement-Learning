@@ -6,7 +6,8 @@ import os
 import ast
 import re
 from datetime import datetime
-from metrics import device_activation_heatmap, device_change_heatmap, device_percentual_activation_heatmap
+from metrics import device_activation_heatmap, device_change_heatmap, device_percentual_activation_heatmap, \
+    device_percentual_activation_heatmap2
 
 
 def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_column: str, time_column: str,
@@ -84,10 +85,8 @@ def verify_files(archive_csv):
     datasets_path = 'data/'
     transformed_path = 'data/transformed/'
     save_in = transformed_path + archive_name + '/'
-    if 'transformed' not in os.listdir(datasets_path):
-        os.mkdir(datasets_path + 'transformed')
-    if archive_name not in os.listdir(transformed_path):
-        os.mkdir(save_in)
+    if not os.path.exists(save_in):
+        os.makedirs(save_in)
     return save_in
 
 
@@ -121,9 +120,12 @@ def main():
             info_data[space][stype] = devs
     transational_df = transform(raw_data)
 
-    device_activation_heatmap(transational_df, save_in)
-    device_change_heatmap(transational_df, save_in)
-    device_percentual_activation_heatmap(transational_df, save_in)
+    analytics_savepath = save_in + 'analytics/'
+    if not os.path.exists(analytics_savepath):
+        os.makedirs(analytics_savepath)
+    device_activation_heatmap(transational_df, analytics_savepath)
+    device_change_heatmap(transational_df, analytics_savepath)
+    device_percentual_activation_heatmap2(transational_df, analytics_savepath)
 
     # Salvando histórico
     transational_df.to_csv(save_in + 'historic.csv')

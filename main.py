@@ -2,7 +2,7 @@ import os
 from ast import literal_eval
 from datetime import datetime
 
-from parameters import INTERVAL_TIME_MINUTES, SINCOS, STATE_TYPE
+from parameters import INTERVAL_TIME_MINUTES, SINCOS, STATE_TYPES
 import pandas as pd
 from data_treatment import create_dt_variables, sincos_transformation, multiple_to_single_state
 from search_parameters import parameters_searcher
@@ -41,9 +41,6 @@ def main():
 
         historic = pd.read_csv(data_historic_path, parse_dates=['timestamp'])
 
-        if STATE_TYPE == 'single_state':
-            historic = multiple_to_single_state(historic)
-
         historic = create_dt_variables(data=historic, dt_column='timestamp', device_list=device_list, drop=False,
                                        timestep_minutes=INTERVAL_TIME_MINUTES)
 
@@ -51,10 +48,10 @@ def main():
             historic = sincos_transformation(data=historic,
                                              columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'],
                                              drop=True)
-
-        parameters_searcher(historic=historic, actuators_list=actuators_list, sensors_list=sensors_list,
-                            rooms_actuators_dict=rooms_actuators_dict,
-                            dataset_name=folder_name, experiment_path=experiment_path)
+        for state_type in STATE_TYPES:
+            parameters_searcher(data=historic, state_type=state_type, actuators_list=actuators_list, sensors_list=sensors_list,
+                                rooms_actuators_dict=rooms_actuators_dict,
+                                dataset_name=folder_name, experiment_path=experiment_path)
 
 
 if __name__ == "__main__":

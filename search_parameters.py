@@ -3,6 +3,7 @@ import os
 import pandas as pd
 from datetime import datetime
 from agent import create_agents
+from data_treatment import multiple_to_single_state
 from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
@@ -11,7 +12,7 @@ from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYP
     DISCOUNT
 
 
-def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
+def parameters_searcher(data, state_type, actuators_list, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
     general_accuracy_dict = {}
     general_sum_reward_dict = {}
     general_mean_reward_dict = {}
@@ -25,6 +26,11 @@ def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_
     general_cumulative_reward_dict = {}
 
     device_list = actuators_list + sensors_list
+
+    if state_type == 'single':
+        historic = multiple_to_single_state(data.copy())
+    else:
+        historic = data.copy()
 
     for algorithm in ALGORITHMS:
         if algorithm == 'DQN':
@@ -50,7 +56,7 @@ def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_
             current_params = {key: value for key, value in zip(params.keys(), param_combination)}
             start_time_run = datetime.now()
             print('=' * 150)
-            print(f'({dataset_name}|{algorithm}) Experiment {i+1}/{total_experiments}')
+            print(f'({dataset_name}|{state_type}|{algorithm}) Experiment {i+1}/{total_experiments}')
             print('-' * 150)
             i += 1
             info = str(f'{algorithm}:\n{current_params}')
@@ -73,10 +79,13 @@ def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_
             if experiment_path not in os.listdir(path):
                 os.mkdir(principal_path)
 
-
             if dataset_name not in os.listdir(principal_path):
                 os.mkdir('/'.join([principal_path, dataset_name]))
             principal_path = '/'.join([principal_path, dataset_name])
+
+            if state_type not in os.listdir(principal_path):
+                os.mkdir('/'.join([principal_path, state_type]))
+            principal_path = '/'.join([principal_path, state_type])
 
             if 'experiment_general_results' not in os.listdir(principal_path):
                 os.mkdir(principal_path + '/experiment_general_results')

@@ -125,7 +125,7 @@ def main():
         os.makedirs(analytics_savepath)
     device_activation_heatmap(transational_df, analytics_savepath)
     device_change_heatmap(transational_df, analytics_savepath)
-    device_percentual_activation_heatmap2(transational_df, analytics_savepath)
+    device_percentual_activation_heatmap(transational_df, analytics_savepath)
 
     # Salvando histórico
     transational_df.to_csv(save_in + 'historic.csv')

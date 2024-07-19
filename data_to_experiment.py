@@ -6,8 +6,7 @@ import os
 import ast
 import re
 from datetime import datetime
-from metrics import device_activation_heatmap, device_change_heatmap, device_percentual_activation_heatmap, \
-    device_percentual_activation_heatmap2
+from metrics import device_activation_heatmap, device_change_heatmap, device_percentual_activation_heatmap
 
 
 def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_column: str, time_column: str,

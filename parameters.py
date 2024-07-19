@@ -1,7 +1,7 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
-STATE_TYPE = 'multiple_state'
+STATE_TYPE = 'single_state'
 
 # Recommendation Wall
 USE_WALL = True
@@ -26,12 +26,12 @@ N = [1, 2, 3, 5]
 
 
 # Fix params
-LEARNING_RATE = 1e-4
-DISCOUNT = 0.9
+LEARNING_RATE = [1e-3, 1e-4]
+DISCOUNT = [0.99, 0.95, 0.9]
 TAU = 1e-3
 DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
-SINCOS = False
+SINCOS = True
 ROUTINE_CHANGE_IN_DAY = 4
 
 

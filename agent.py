@@ -142,13 +142,13 @@ class DQNAgent(Agent):
     '''
     Deep Q-Network Agent
     '''
-    def __init__(self, dev_id, state_size, seed, action_selector, experience_type, update_mode):
+    def __init__(self, dev_id, state_size, seed, action_selector, experience_type, update_mode, lr, discount):
         self.action_selector = action_selector
         self.state_size = state_size
         self.seed = random.seed(seed)
         self.local_nn = DQN(state_size, seed).to(DEVICE)
         self.target_nn = DQN(state_size, seed).to(DEVICE)
-        self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
+        self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=lr)
         self.batch_size = BATCH_SIZE
         self.memory = ReplayBuffer(BUFFER_SIZE, BATCH_SIZE, experience_type)
         self.update_mode = update_mode
@@ -157,6 +157,7 @@ class DQNAgent(Agent):
         self.reward_avg = 0
         self.dev_id = dev_id
         self.unique_states = []
+        self.discount = discount
 
     def step(self, observation, action, reward, next_state):
         """Perform a training iteration on a batch of data sampled from the experience
@@ -194,7 +195,7 @@ class DQNAgent(Agent):
         with torch.no_grad():
             max_next_qs = self.target_nn(next_states).detach().max(1)[0].unsqueeze(1)
 
-        target = rewards + DISCOUNT * max_next_qs
+        target = rewards + self.discount * max_next_qs
         loss = loss_function(qs, target)
         self.optimizer.zero_grad()
         loss.backward(retain_graph=True)
@@ -216,14 +217,14 @@ class DifferentialSemigradientNstepSarsa(Agent):
     '''
     Differential Semi-gradient n-step SARSA Agent
     '''
-    def __init__(self, dev_id, n, state_size, seed, action_selector):
+    def __init__(self, dev_id, n, state_size, seed, action_selector, lr):
         self.n = n
         self.action_selector = action_selector
         self.state_size = state_size
         self.seed = random.seed(seed)
         self.local_nn = DQN(state_size, seed).to(DEVICE)
         self.update_frequence = None
-        self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=LEARNING_RATE)
+        self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=lr)
         self.memory = ReplayBuffer(buffer_size=self.n, batch_size=self.n, experience_type='last')
         self.timestep = 0
         self.reward_avg = 0
@@ -271,7 +272,8 @@ def create_agents(alg_name, state_size, actuators_list, **params):
             actuator: DQNAgent(
                 dev_id=actuator, state_size=state_size, seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name']),
-                experience_type=params['experience_type'], update_mode=params['update_mode']
+                experience_type=params['experience_type'], update_mode=params['update_mode'], lr=params['lr'],
+                discount=params['discount']
             )
             for actuator in actuators_list
         }
@@ -280,7 +282,7 @@ def create_agents(alg_name, state_size, actuators_list, **params):
             actuator: DifferentialSemigradientNstepSarsa(
                 dev_id=actuator, n=params['n'], state_size=state_size,
                 seed=params['seed'],
-                action_selector=get_action_selector(params['action_selector_name'])
+                action_selector=get_action_selector(params['action_selector_name']), lr=params['lr']
             )
             for actuator in actuators_list
         }

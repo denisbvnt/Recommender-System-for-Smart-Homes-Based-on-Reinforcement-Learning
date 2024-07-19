@@ -50,10 +50,12 @@ def sincos_transformation(data, columns, drop=False):
 
     for i, column in enumerate(columns):
         max_value = df[column].max()
-        sin = df[column].apply(lambda value: np.sin(value * (2. * np.pi / max_value)))
-        cos = df[column].apply(lambda value: np.cos(value * (2. * np.pi / max_value)))
-        df.insert(i * 2, 'sin_' + column, sin)
-        df.insert((i * 2) + 1, 'cos_' + column, cos)
+        sin = np.sin(2 * np.pi * df[column] / max_value)
+        cos = np.cos(2 * np.pi * df[column] / max_value)
+        sin_loc = 1 + (i * 2)
+        cos_loc = sin_loc + 1
+        df.insert(sin_loc, 'sin_' + column, sin)
+        df.insert(cos_loc, 'cos_' + column, cos)
     if drop:
         df.drop(columns, axis=1, inplace=True)
     return df

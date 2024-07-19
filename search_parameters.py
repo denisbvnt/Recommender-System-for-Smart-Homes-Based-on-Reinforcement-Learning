@@ -7,7 +7,8 @@ from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
     cumulative_average_reward, general_average, cumulative_sum_reward, dayli_user_interaction
-from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N
+from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N, LEARNING_RATE, \
+    DISCOUNT
 
 
 def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
@@ -31,13 +32,16 @@ def parameters_searcher(historic, actuators_list, sensors_list, rooms_actuators_
                 'experience_type': EXPERIENCE_TYPES,
                 'update_mode': UPDATE_MODE,
                 'action_selector_name': ACTION_SELECTORS,
-                'seed': [0]
+                'seed': [0],
+                'lr': LEARNING_RATE,
+                'discount': DISCOUNT
             }
         elif algorithm == 'Differential Semi-gradient n-step SARSA':
             params = {
                 'n': N,
                 'action_selector_name': ACTION_SELECTORS,
-                'seed': [0]
+                'seed': [0],
+                'lr': LEARNING_RATE
             }
         params_combinations = list(itertools.product(*params.values()))
         total_experiments = len(params_combinations)

@@ -49,7 +49,8 @@ def main():
 
         if SINCOS:
             historic = sincos_transformation(data=historic,
-                                             columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'], drop=True)
+                                             columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'],
+                                             drop=True)
 
         parameters_searcher(historic=historic, actuators_list=actuators_list, sensors_list=sensors_list,
                             rooms_actuators_dict=rooms_actuators_dict,

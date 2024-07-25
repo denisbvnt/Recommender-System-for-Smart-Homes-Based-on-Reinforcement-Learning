@@ -86,13 +86,17 @@ class Environment:
         return reward, hits
 
     def user_interaction(self, interaction_observation):
+        # No momento ele indica mudança com a mudança das variáveis de tempo
         self.last_timestamp = self.current_timestamp
         self.current_timestamp = interaction_observation['timestamp']
         interaction_observation.drop('timestamp', axis=0, inplace=True)
         interaction_observation = self.encoder.encode(interaction_observation)
         # Modifica a observação e estado para depois da interação do usuário
-        self.observation = interaction_observation.copy()
-        self.state = np.array(list(self.observation.values()))
+        if self.observation != interaction_observation:
+            self.observation = interaction_observation.copy()
+            self.state = np.array(list(self.observation.values()))
+            return True
+        return False
 
     def step(self, action, observation=None):
         # Apply action in state

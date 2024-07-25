@@ -75,9 +75,9 @@ def filter_status(input_string):
     return filtered_status
 
 
-def multiple_to_single_state(data):
-    for column in data.drop('timestamp', axis=1).columns:
-        data[column] = data[column].apply(filter_status)
+def multiple_to_single_state(data, device_list):
+    for device in device_list:
+        data[device] = data[device].apply(filter_status)
     filter_duplicated_states = ((data.drop('timestamp', axis=1) != data.drop('timestamp', axis=1).shift(1))
                                 .sum(axis=1) > 0)
     data = data[filter_duplicated_states].reset_index(drop=True)

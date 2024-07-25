@@ -27,7 +27,7 @@ N = [1, 2, 3, 5]
 
 # Fix params
 LEARNING_RATE = [1e-3, 1e-4]
-DISCOUNT = [0.99, 0.95, 0.9]
+DISCOUNT = [0.85, 0.9, 0.95]
 TAU = 1e-3
 DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10

@@ -28,7 +28,7 @@ def parameters_searcher(data, state_type, actuators_list, sensors_list, rooms_ac
     device_list = actuators_list + sensors_list
 
     if state_type == 'single':
-        historic = multiple_to_single_state(data.copy())
+        historic = multiple_to_single_state(data=data.copy(), device_list=device_list)
     else:
         historic = data.copy()
 

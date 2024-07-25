@@ -33,6 +33,7 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
                                 for exp_day in range(1, total_experimented_days+1)}
 
     last_state = None
+    recommended_observation = None
     actuators_list = list(agents.keys())
     sensors_list = list(set(device_list) - set(actuators_list))
 
@@ -57,73 +58,72 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
             routine_change_experimented_day = experimented_days
 
         current_state = historic[historic['timestamp'] <= current_dt].iloc[-1]
-        environment.user_interaction(current_state) #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
-        state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
-        observation = environment.observation.copy()
+        if environment.user_interaction(current_state): #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
+            state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
+            observation = environment.observation.copy()
 
-        real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
+            real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
+            for actuator_id in actuators_list:
+                environment.activated_actuator = actuator_id
+                if t > 0:
+                    reward, accuracy = environment.get_reward3(recommended_observation)
+                    # if reward < 1 and experimented_days < total_experimented_days:
+                    #     user_interaction_counter[experimented_days + 1][actuator_id] += 1
 
-        for actuator_id in actuators_list:
-            environment.activated_actuator = actuator_id
-            if t > 0:
-                reward, accuracy = environment.get_reward3(recommended_observation)
-                # if reward < 1 and experimented_days < total_experimented_days:
-                #     user_interaction_counter[experimented_days + 1][actuator_id] += 1
-
-                if recommended_observation[actuator_id] != observation[actuator_id] and experimented_days < total_experimented_days:
-                    user_interaction_counter[experimented_days + 1][actuator_id] += 1
+                    if recommended_observation[actuator_id] != observation[actuator_id] and experimented_days < total_experimented_days:
+                        user_interaction_counter[experimented_days + 1][actuator_id] += 1
 
 
-                experiment_day_rewards[actuator_id].append(reward)
-                experiment_day_accuracy[actuator_id].append(accuracy)
+                    experiment_day_rewards[actuator_id].append(reward)
+                    experiment_day_accuracy[actuator_id].append(accuracy)
 
-                agents[actuator_id].step(last_observation, actions[actuator_id], reward,
-                                         agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
+                    agents[actuator_id].step(last_observation, actions[actuator_id], reward,
+                                             agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
 
-            actions[actuator_id], agents_recommended_state[actuator_id] = agents[actuator_id].recommend(state, observation.copy(), environment)
+                actions[actuator_id], agents_recommended_state[actuator_id] = agents[actuator_id].recommend(state, observation.copy(), environment)
 
-            # actions[actuator_id] = agents[actuator_id].act(state) # Agente seleciona a ação a ser feita sobre o estado atual St da casa
-            # environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
-            # agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation.copy()).copy()
-        recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
-        last_observation = observation.copy()
-        last_state = state.copy()
-        recommended_observation = environment.observation.copy()
-        t += 1
+                # actions[actuator_id] = agents[actuator_id].act(state) # Agente seleciona a ação a ser feita sobre o estado atual St da casa
+                # environment.step(actions[actuator_id])  # Realiza a transição de estado St para o St+1 a partir da ação realizada
+                # agents_recommended_state[actuator_id] = environment.step(actions[actuator_id], observation.copy()).copy()
+            recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
+            last_observation = observation.copy()
+            last_state = state.copy()
+            recommended_observation = environment.observation.copy()
+            t += 1
 
-        if (previous_date < current_dt.date()) or (current_dt == penultimate_dt):
-            experimented_days = (current_dt.date() - first_dt.date()).days
+            if (previous_date < current_dt.date()) or (current_dt == penultimate_dt):
+                experimented_days = (current_dt.date() - first_dt.date()).days
 
-            if current_dt == penultimate_dt:
-                experimented_days += 1
-            end_time = datetime.now()
-            time_progress = (end_time - start_time).total_seconds()
-            progress = 100 * (experimented_days / total_experimented_days)
-            print(f"\n{'-' * 150}")
-            print(f'Day: {experimented_days}/{total_experimented_days} ({progress:.2f}%) | Timesteps: {t} '
-                  f'| Runtime: {time_progress}s', end='\n')
-            print(f'\nAvg Last Rewards:')
+                if current_dt == penultimate_dt:
+                    experimented_days += 1
+                end_time = datetime.now()
+                time_progress = (end_time - start_time).total_seconds()
+                progress = 100 * (experimented_days / total_experimented_days)
+                print(f"\n{'-' * 150}")
+                print(f'Day: {experimented_days}/{total_experimented_days} ({progress:.2f}%) | Timesteps: {t} '
+                      f'| Runtime: {time_progress}s', end='\n')
+                print(f'\nAvg Last Rewards:')
 
-            dayli_reward_dict['experiment_day'] += (np.ones(len(list(experiment_day_rewards.values())[0]),
-                                                            dtype=int) * experimented_days).tolist()
-            dayli_accuracy_dict['experiment_day'] = experimented_days
-            for actuator_id in list(agents.keys()):
-                last_average_reward = np.mean(experiment_day_rewards[actuator_id])
-                last_accuracy = np.mean(experiment_day_accuracy[actuator_id])
-                print(f'{actuator_id}{" "*(35-len(actuator_id))}=> Day avg reward: {last_average_reward:.5f} | '
-                      f'Cumulative avg reward: {float(agents[actuator_id].reward_avg):.5f} | '
-                      f'Acc: {last_accuracy:.5f} | '
-                      f'Param: {agents[actuator_id].action_selector.get_param():.5f} | '
-                      f'Up freq: {agents[actuator_id].update_frequence} | '
-                      f'UI: {user_interaction_counter[experimented_days][actuator_id]}')
-                dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
-                dayli_accuracy_dict[actuator_id] = last_accuracy
-                agents[actuator_id].action_selector.set_param(last_average_reward)
-                agents[actuator_id].set_update_frequence(last_average_reward)
-                experiment_day_rewards[actuator_id] = []
-                experiment_day_accuracy[actuator_id] = []
-            start_time = datetime.now()
-        previous_date = current_dt.date()
+                dayli_reward_dict['experiment_day'] += (np.ones(len(list(experiment_day_rewards.values())[0]),
+                                                                dtype=int) * experimented_days).tolist()
+                dayli_accuracy_dict['experiment_day'] = experimented_days
+                for actuator_id in list(agents.keys()):
+                    last_average_reward = np.mean(experiment_day_rewards[actuator_id])
+                    last_accuracy = np.mean(experiment_day_accuracy[actuator_id])
+                    print(f'{actuator_id}{" "*(35-len(actuator_id))}=> Day avg reward: {last_average_reward:.5f} | '
+                          f'Cumulative avg reward: {float(agents[actuator_id].reward_avg):.5f} | '
+                          f'Acc: {last_accuracy:.5f} | '
+                          f'Param: {agents[actuator_id].action_selector.get_param():.5f} | '
+                          f'Up freq: {agents[actuator_id].update_frequence} | '
+                          f'UI: {user_interaction_counter[experimented_days][actuator_id]}')
+                    dayli_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
+                    dayli_accuracy_dict[actuator_id] = last_accuracy
+                    agents[actuator_id].action_selector.set_param(last_average_reward)
+                    agents[actuator_id].set_update_frequence(last_average_reward)
+                    experiment_day_rewards[actuator_id] = []
+                    experiment_day_accuracy[actuator_id] = []
+                start_time = datetime.now()
+            previous_date = current_dt.date()
     recommended_states_df = pd.DataFrame(recommended_states)
     dayli_reward_df = pd.DataFrame(dayli_reward_dict)
     real_states_df = pd.DataFrame(real_states)

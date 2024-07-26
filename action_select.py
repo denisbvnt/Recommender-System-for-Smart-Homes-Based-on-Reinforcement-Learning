@@ -31,7 +31,7 @@ class DecayingEpsilonGreedySelector:
         if np.random.uniform() < self.epsilon:
             result = np.random.choice(range(q_values.shape[1]))  # Random action (left or right).
         else:
-            result = int(np.argmax(q_values))  # Greedy action for state
+            result = int(q_values.cpu().argmax())  # Greedy action for state
         self.timestep += 1
         self.decaying_epsilon()
         return int(result)
@@ -77,7 +77,7 @@ class RewardBasedEpsilonGreedySelector:
         if np.random.uniform() < self.epsilon:
             result = np.random.choice(range(q_values.shape[1]))  # Random action (left or right).
         else:
-            result = int(np.argmax(q_values))  # Greedy action for state
+            result = int(q_values.cpu().argmax())  # Greedy action for state
         return int(result)
 
     def get_param(self):

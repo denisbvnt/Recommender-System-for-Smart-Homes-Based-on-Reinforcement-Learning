@@ -18,10 +18,10 @@ class DQN(nn.Module):
         super(DQN, self).__init__()
         self.action_size = 1
         self.seed = torch.manual_seed(seed)
-        self.fc1 = nn.Linear(state_size, fc1_unit)
-        self.fc2 = nn.Linear(fc1_unit, fc2_unit)
-        self.fc3 = nn.Linear(fc2_unit, fc3_unit)
-        self.out = nn.Linear(fc3_unit, self.action_size)
+        self.fc1 = nn.Linear(state_size, fc1_unit, device=torch.device(DEVICE))
+        self.fc2 = nn.Linear(fc1_unit, fc2_unit, device=torch.device(DEVICE))
+        self.fc3 = nn.Linear(fc2_unit, fc3_unit, device=torch.device(DEVICE))
+        self.out = nn.Linear(fc3_unit, self.action_size, device=torch.device(DEVICE))
 
     def forward(self, states):
         """Forward pass."""
@@ -34,18 +34,18 @@ class DQN(nn.Module):
         if self.action_size != len(unique_states):
             self.action_size = len(unique_states)
             last_params = self.out.parameters()
-            self.out = nn.Linear(self.fc3.out_features, self.action_size)
+            self.out = nn.Linear(self.fc3.out_features, self.action_size, device=torch.device(DEVICE))
             for last_param, current_param in zip(last_params, self.out.parameters()):
                 for last, current in zip(last_param, current_param):
                     current.data.copy_(last.data)
 
 class ReplayBuffer:
     """Experience replay buffer that samples uniformly."""
-    def __init__(self, buffer_size, batch_size, experience_type, device='cpu'):
+    def __init__(self, buffer_size, batch_size, experience_type):
         """Initializes the buffer."""
         self.buffer = deque(maxlen=buffer_size)
         self.batch_size = batch_size
-        self.device = device
+        self.device = DEVICE
         self.experience_type = experience_type
         self.experiences = namedtuple('Experience', field_names=['state',
                                                                'action',

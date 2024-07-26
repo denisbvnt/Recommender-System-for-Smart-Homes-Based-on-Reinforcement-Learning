@@ -295,8 +295,8 @@ def general_average(daily_value_df, general_dict={}):
     return df.mean(axis=1).values.tolist()
 
 
-def device_activation_heatmap(data, saving_path):
-    single_state_df = multiple_to_single_state(data.copy())
+def device_activation_heatmap(data, saving_path, device_list):
+    single_state_df = multiple_to_single_state(data.copy(), device_list)
     for column in single_state_df.drop('timestamp', axis=1).columns:
         single_state_df[column] = single_state_df[column].apply(lambda state: 1 if "'value': 'ON'" in state else 0)
     total_days = round((single_state_df['timestamp'].max() - single_state_df['timestamp'].min()).total_seconds()/86400)
@@ -333,8 +333,8 @@ def device_change_heatmap(data, saving_path):
     fig.savefig(saving_path + 'device_change_heatmap.png', dpi=300)
 
 
-def device_percentual_activation_heatmap(data, saving_path):
-    single_state_df = multiple_to_single_state(data.copy())
+def device_percentual_activation_heatmap(data, saving_path, device_list):
+    single_state_df = multiple_to_single_state(data.copy(), device_list)
     for column in single_state_df.drop('timestamp', axis=1).columns:
         single_state_df[column] = single_state_df[column].apply(lambda state: 1 if "'value': 'ON'" in state else 0)
     total_days = round((single_state_df['timestamp'].max() - single_state_df['timestamp'].min()).total_seconds()/86400)

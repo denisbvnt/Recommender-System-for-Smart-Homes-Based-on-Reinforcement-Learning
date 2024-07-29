@@ -1,18 +1,9 @@
-import copy
 from datetime import datetime, timedelta
-import time
-
 import numpy as np
 import pandas as pd
 
-from parameters import ROUTINE_CHANGE_IN_DAY
-
 
 def experiment(historic, environment, agents, device_list, secs_to_rec=None):
-    # Define the day of the experiment that the routine is changed
-    routine_change_dt = pd.Timestamp(historic['timestamp'].dt.date.unique()[ROUTINE_CHANGE_IN_DAY])
-    routine_change_dt = historic[historic['timestamp'] > routine_change_dt].iloc[0]['timestamp']
-
     # Datetime variables
     first_dt = historic['timestamp'].iloc[0]
     last_dt = historic['timestamp'].iloc[-1]
@@ -53,9 +44,6 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
             i += 1
         else:
             current_dt = current_dt + timedelta(seconds=secs_to_rec)
-
-        if current_dt == routine_change_dt:
-            routine_change_experimented_day = experimented_days
 
         current_state = historic[historic['timestamp'] <= current_dt].iloc[-1]
         if environment.user_interaction(current_state): #Interação do usuário com a casa, muda a observação e o estado atual (após o usuário interagir)
@@ -134,4 +122,4 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
     print('Experiment completed successfully!')
     print('_' * 50)
     print('\n')
-    return recommended_states_df, real_states_df, dayli_reward_df, routine_change_experimented_day, user_interaction_counter_df
+    return recommended_states_df, real_states_df, dayli_reward_df, user_interaction_counter_df

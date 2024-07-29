@@ -18,7 +18,7 @@ from data_treatment import time_to_interval, multiple_to_single_state, time_inte
 from parameters import ROUTINE_CHANGE_IN_DAY
 
 #TODO Adaptar métricas para o sistema multiestado
-def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
+def reward_per_day(dataframe, rooms_dict, mode):
     if mode == 'sum':
         daily_value_df = dataframe.groupby('experiment_day').sum()
         y_min = round(daily_value_df.min().min(), -1)
@@ -43,7 +43,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=y_min, ymax=y_max,
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=y_min, ymax=y_max,
                                   colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
@@ -61,7 +61,7 @@ def reward_per_day(dataframe, rooms_dict, mode, routine_change_day):
     return fig, daily_value_df.reset_index()
 
 
-def dayli_user_interaction(dataframe, rooms_dict, routine_change_day):
+def dayli_user_interaction(dataframe, rooms_dict):
     y_max = round(dataframe.max().max(), -1)
     y_ticks = list(np.arange(start=0, stop=y_max+1, step=y_max//5))
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
@@ -76,7 +76,7 @@ def dayli_user_interaction(dataframe, rooms_dict, routine_change_day):
             plt.yticks(y_ticks)
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=y_max, colors='red', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=0, ymax=y_max, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
@@ -91,7 +91,7 @@ def dayli_user_interaction(dataframe, rooms_dict, routine_change_day):
     plt.close('all')
     return fig
 
-def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
+def cumulative_average_reward(dataframe, rooms_dict):
     actuators_list = [value for values in rooms_dict.values() for value in values]
     average_reward_df = pd.concat([dataframe[actuators_list].expanding().mean(), dataframe['experiment_day']], axis=1).groupby(
         'experiment_day').last()
@@ -107,7 +107,7 @@ def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=-1, ymax=0, colors='red', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=-1, ymax=0, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
@@ -124,7 +124,7 @@ def cumulative_average_reward(dataframe, rooms_dict, routine_change_day):
     return fig, average_reward_df.reset_index()
 
 
-def cumulative_sum_reward(dataframe, rooms_dict, routine_change_day):
+def cumulative_sum_reward(dataframe, rooms_dict):
     actuators_list = [value for values in rooms_dict.values() for value in values]
     average_reward_df = pd.concat([dataframe[actuators_list].cumsum(), dataframe['experiment_day']], axis=1).groupby(
         'experiment_day').last()
@@ -144,7 +144,7 @@ def cumulative_sum_reward(dataframe, rooms_dict, routine_change_day):
             plt.plot(values)
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=y_min, ymax=y_max, colors='red', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=y_min, ymax=y_max, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,
@@ -161,7 +161,7 @@ def cumulative_sum_reward(dataframe, rooms_dict, routine_change_day):
     return fig, average_reward_df.reset_index()
 
 
-def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
+def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
 
@@ -187,7 +187,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
             values.plot()
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='red', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=0, ymax=1, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',
@@ -204,7 +204,7 @@ def accuracy_per_day(real_states_df, recommended_states_df, rooms_dict, routine_
     return fig, daily_value_df.reset_index()
 
 
-def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict, routine_change_day):
+def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dict):
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
 
@@ -230,7 +230,7 @@ def cumulative_average_accuracy(real_states_df, recommended_states_df, rooms_dic
             accuracy_df[device].plot()
             if ROUTINE_CHANGE_IN_DAY is not None:
                 s = 'Routine change'
-                line = plt.vlines(x=routine_change_day, linestyles='dashed', ymin=0, ymax=1, colors='r', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=0, ymax=1, colors='r', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=0.5, s=s, rotation='vertical', fontsize=14, horizontalalignment='right',

@@ -66,7 +66,7 @@ class Environment:
         # Recompensa entre minutos_passados/tamanho_do_estado e minutos_passados*multiplicador
         reward = 0
         hits = 0
-        multiplier = 2
+        penalty_error = 10
         passed_minutes = (self.current_timestamp - self.last_timestamp).total_seconds() / 60
         decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
         decoded_observation = self.encoder.decode(self.observation.copy())
@@ -77,11 +77,11 @@ class Environment:
         for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
             if real_state['value'] != recommended_state['value']:
                 if recommended_state['code'] in PRIMARY_STATES:
-                    return passed_minutes / n_states, 0
+                    return (passed_minutes / penalty_error) / n_states, 0
                 else:
-                    reward += passed_minutes / n_states
+                    reward += (passed_minutes / penalty_error) / n_states
             else:
-                reward += (passed_minutes * multiplier) / n_states
+                reward += passed_minutes / n_states
                 hits += 1 / n_states
         return reward, hits
 

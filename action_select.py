@@ -20,8 +20,8 @@ class SoftmaxSelector:
 
 
 class DecayingEpsilonGreedySelector:
-    def __init__(self, decay_every, epsilon_decay=0.9, epsilon_init=1, epsilon_min=0):
-        self.epsilon = epsilon_init
+    def __init__(self, decay_every, epsilon_decay=0.9, epsilon_max=1, epsilon_min=0):
+        self.epsilon = epsilon_max
         self.decay_every = decay_every
         self.epsilon_decay = epsilon_decay
         self.epsilon_min = epsilon_min
@@ -53,6 +53,7 @@ class RewardBasedSoftmaxSelector:
         self.min_T = min_T
         self.max_T = max_T
         self.T = min_T
+        self.last_reward = None
 
     def select(self, q_values):
         probs = F.softmax(q_values * self.T, dim=1)
@@ -64,14 +65,21 @@ class RewardBasedSoftmaxSelector:
 
     def set_param(self, avg_reward):
         # Maior reward | Maior T
-        self.T = max(self.min_T, self.max_T * (1 + avg_reward))
+        if not self.last_reward:
+            self.last_reward = avg_reward
+        if avg_reward != self.last_reward:
+            self.T = self.T * (avg_reward / self.last_reward)
+            self.T = max(min(self.max_T, self.T), self.min_T)
+            self.last_reward = avg_reward
 
 
 class RewardBasedEpsilonGreedySelector:
-    def __init__(self, epsilon_init=1, epsilon_min=0):
-        self.epsilon = epsilon_init
-        self.epsilon_max = epsilon_init
+    def __init__(self, epsilon_decay=0.9, epsilon_max=1, epsilon_min=0):
+        self.epsilon = epsilon_max
+        self.epsilon_max = epsilon_max
         self.epsilon_min = epsilon_min
+        self.epsilon_decay = epsilon_decay
+        self.last_reward = None
 
     def select(self, q_values):
         if np.random.uniform() < self.epsilon:
@@ -85,19 +93,28 @@ class RewardBasedEpsilonGreedySelector:
 
     def set_param(self, avg_reward):
         # Maior reward | Menor epsilon
-        value = self.epsilon_max if abs(avg_reward) >= 0.5 else self.epsilon_max/2
-        self.epsilon = max(self.epsilon_min, value * abs(avg_reward))
+        if not self.last_reward:
+            self.last_reward = avg_reward
+        else:
+            if avg_reward > self.last_reward:
+                self.epsilon *= self.epsilon_decay
+                self.epsilon = max(self.epsilon_min, self.epsilon)
+                self.last_reward = avg_reward
+            elif avg_reward < self.last_reward:
+                self.epsilon *= (2 - self.epsilon_decay)
+                self.epsilon = min(self.epsilon_max, self.epsilon)
+                self.last_reward = avg_reward
 
 
 def get_action_selector(action_selector_name):
     if action_selector_name == 'softmax':
         action_selector = SoftmaxSelector(T=T)
     elif action_selector_name == 'epsilon-greedy':
-        action_selector = DecayingEpsilonGreedySelector(decay_every=DECAY_EVERY, epsilon_init=EPSILON_INIT,
+        action_selector = DecayingEpsilonGreedySelector(decay_every=DECAY_EVERY, epsilon_max=EPSILON_INIT,
                               epsilon_decay=EPSILON_DECAY, epsilon_min=EPSILON_MIN)
     elif action_selector_name == 'rb-softmax':
         action_selector = RewardBasedSoftmaxSelector(min_T=MIN_T, max_T=MAX_T)
     elif action_selector_name == 'rb-epsilon-greedy':
-        action_selector = RewardBasedEpsilonGreedySelector(epsilon_init=EPSILON_INIT,
+        action_selector = RewardBasedEpsilonGreedySelector(epsilon_max=EPSILON_INIT, epsilon_decay=EPSILON_DECAY,
                                                            epsilon_min=EPSILON_MIN)
     return action_selector

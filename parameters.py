@@ -10,7 +10,7 @@ SECS_IN_WALL = 60
 
 # Random Search
 # Global
-ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
+ALGORITHMS = ['Differential Semi-gradient n-step SARSA', 'DQN'] #Used algorithm
 ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
@@ -22,17 +22,17 @@ UPDATE_MODE = ['fix', 'dynamic']
 UPDATE_FREQUENCE_MAX = 10
 
 # Only Differential Semi-gradient n-step SARSA
-N = [1, 2, 3, 5]
+N = [10, 1, 2, 3, 5]
 
 
 # Fix params
 LEARNING_RATE = [1e-3, 1e-4]
 DISCOUNT = [0.85, 0.9, 0.95]
 TAU = 1e-3
-DEVICE = 'cuda'
+DEVICE = 'cpu'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = True
-ROUTINE_CHANGE_IN_DAY = 4
+ROUTINE_CHANGE_IN_DAY = None
 
 
 # Epsilon-greedy or Reward-based-epsilon-greedy

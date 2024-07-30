@@ -74,11 +74,13 @@ class RewardBasedSoftmaxSelector:
 
 
 class RewardBasedEpsilonGreedySelector:
-    def __init__(self, epsilon_decay=0.9, epsilon_max=1, epsilon_min=0):
+    def __init__(self, epsilon_decay=0.9, epsilon_max=1, epsilon_min=0, max_recurrence=3):
         self.epsilon = epsilon_max
         self.epsilon_max = epsilon_max
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
+        self.max_recurrence = max_recurrence
+        self.decrease_recurrence = 0
         self.last_reward = None
 
     def select(self, q_values):
@@ -93,17 +95,16 @@ class RewardBasedEpsilonGreedySelector:
 
     def set_param(self, avg_reward):
         # Maior reward | Menor epsilon
-        if not self.last_reward:
-            self.last_reward = avg_reward
-        else:
-            if avg_reward > self.last_reward:
-                self.epsilon *= self.epsilon_decay
-                self.epsilon = max(self.epsilon_min, self.epsilon)
-                self.last_reward = avg_reward
-            elif avg_reward < self.last_reward:
-                self.epsilon *= (2 - self.epsilon_decay)
-                self.epsilon = min(self.epsilon_max, self.epsilon)
-                self.last_reward = avg_reward
+        if self.last_reward:
+            self.epsilon *= self.epsilon_decay
+            self.epsilon = max(self.epsilon_min, self.epsilon)
+            if avg_reward < self.last_reward:
+                self.decrease_recurrence += 1
+                if self.decrease_recurrence == self.max_recurrence:
+                    self.decrease_recurrence = 0
+                    self.epsilon += self.epsilon_max / 2
+                    self.epsilon = min(self.epsilon_max, self.epsilon)
+        self.last_reward = avg_reward
 
 
 def get_action_selector(action_selector_name):

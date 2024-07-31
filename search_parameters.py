@@ -9,22 +9,21 @@ from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
     cumulative_average_reward, general_average, cumulative_sum_reward, dayli_user_interaction
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N, LEARNING_RATE, \
-    DISCOUNT
+    DISCOUNT, STATE_TYPES
 from joblib import Parallel, delayed
 
 
-def parameters_searcher(data, state_type, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
+def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
+    start_time = datetime.now()
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
     device_list = actuators_list + sensors_list
 
-    if state_type == 'single':
-        historic = multiple_to_single_state(data=data.copy(), device_list=device_list)
-    else:
-        historic = data.copy()
-
+    params_combinations = []
     for algorithm in ALGORITHMS:
         if algorithm == 'DQN':
             params = {
+                'algorithm': [algorithm],
+                'state_type': STATE_TYPES,
                 'experience_type': EXPERIENCE_TYPES,
                 'update_mode': UPDATE_MODE,
                 'action_selector_name': ACTION_SELECTORS,
@@ -34,30 +33,37 @@ def parameters_searcher(data, state_type, sensors_list, rooms_actuators_dict, da
             }
         elif algorithm == 'Differential Semi-gradient n-step SARSA':
             params = {
+                'algorithm': [algorithm],
+                'state_type': STATE_TYPES,
                 'n': N,
                 'action_selector_name': ACTION_SELECTORS,
                 'seed': [0],
                 'lr': LEARNING_RATE
             }
-        params_combinations = list(itertools.product(*params.values()))
-        params_combinations = [dict(zip(params, params_combination)) for params_combination in params_combinations]
-        total_experiments = len(params_combinations)
+        params_combinations += [dict(zip(params, params_combination))
+                               for params_combination in list(itertools.product(*params.values()))]
+    total_experiments = len(params_combinations)
 
-        print('\n')
-        print('=' * 150)
-        print(f'|{algorithm}|{state_type}| Experiments to be performed = {total_experiments}')
-        print('=' * 150)
+    print('\n')
+    print('=' * 150)
+    print(f'Experiments to be performed = {total_experiments}')
+    print('=' * 150)
 
-        list(Parallel(n_jobs=-1)(delayed(run_experiment)(
-            algorithm=algorithm, historic=historic, device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
-            params=param_combination, state_type=state_type, experiment_path=experiment_path, dataset_name=dataset_name
-        ) for param_combination in params_combinations))
+    list(Parallel(n_jobs=-1)(delayed(run_experiment)(
+        historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
+        params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
+    ) for param_combination in params_combinations))
+    end_time = datetime.now()
+    print(f'\nTime to run all experiments: {(end_time-start_time).total_seconds()} seconds')
 
-
-def run_experiment(algorithm, historic, device_list, rooms_actuators_dict, params, state_type, experiment_path,
-                   dataset_name):
+def run_experiment(historic, device_list, rooms_actuators_dict, params, experiment_path, dataset_name):
     start_time = datetime.now()
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
+    algorithm = params.pop('algorithm')
+    state_type = params.pop('state_type')
+    if state_type == 'single':
+        historic = multiple_to_single_state(data=historic.copy(), device_list=device_list)
+
     env = Environment()
     agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                            actuators_list=actuators_list, **params)
@@ -142,6 +148,6 @@ def run_experiment(algorithm, historic, device_list, rooms_actuators_dict, param
     f = open(run_path + '/info.txt', 'w')
     f.write(str(info))
     f.close()
-    print(f'Experiment {i} succesfully!')
+    print(f'|{algorithm}|{state_type}| Experiment {i} succesfully!')
     print(info)
     print('-' * 150)

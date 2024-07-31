@@ -15,19 +15,19 @@ ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softma
 SECS_TO_REC = None #Used recommendation type and time
 
 # Only DQN
-EXPERIENCE_TYPES = ['random'] #Used batch of experiences to train
+EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
-UPDATE_MODE = ['dynamic']
+UPDATE_MODE = ['fix', 'dynamic']
 UPDATE_FREQUENCE_MAX = 10
 
 # Only Differential Semi-gradient n-step SARSA
-N = [2]
+N = [1, 2, 3, 5]
 
 
 # Fix params
-LEARNING_RATE = [1e-3]
-DISCOUNT = [0.85]
+LEARNING_RATE = [1e-3, 1e-4]
+DISCOUNT = [0.85, 0.9, 0.95]
 TAU = 1e-3
 DEVICE = 'cuda'
 INTERVAL_TIME_MINUTES = 10

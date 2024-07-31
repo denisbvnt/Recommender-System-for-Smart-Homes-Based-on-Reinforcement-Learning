@@ -22,7 +22,7 @@ UPDATE_MODE = ['fix', 'dynamic']
 UPDATE_FREQUENCE_MAX = 10
 
 # Only Differential Semi-gradient n-step SARSA
-N = [10, 1, 2, 3, 5]
+N = [1, 2, 3, 5]
 
 
 # Fix params

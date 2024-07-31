@@ -48,10 +48,9 @@ def main():
             historic = sincos_transformation(data=historic,
                                              columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'],
                                              drop=True)
-        for state_type in STATE_TYPES:
-            parameters_searcher(data=historic, state_type=state_type, sensors_list=sensors_list,
-                                rooms_actuators_dict=rooms_actuators_dict,
-                                dataset_name=folder_name, experiment_path=experiment_path)
+        parameters_searcher(data=historic, sensors_list=sensors_list,
+                            rooms_actuators_dict=rooms_actuators_dict,
+                            dataset_name=folder_name, experiment_path=experiment_path)
 
 
 if __name__ == "__main__":

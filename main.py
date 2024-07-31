@@ -49,7 +49,7 @@ def main():
                                              columns=['week_day', f'time_{INTERVAL_TIME_MINUTES}m', 'day_shift'],
                                              drop=True)
         for state_type in STATE_TYPES:
-            parameters_searcher(data=historic, state_type=state_type, actuators_list=actuators_list, sensors_list=sensors_list,
+            parameters_searcher(data=historic, state_type=state_type, sensors_list=sensors_list,
                                 rooms_actuators_dict=rooms_actuators_dict,
                                 dataset_name=folder_name, experiment_path=experiment_path)
 

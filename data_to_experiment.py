@@ -62,7 +62,7 @@ def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_col
             historic[column] = historic[column].apply(remove_message_timestamp)
             historic[column] = historic[column].apply(ast.literal_eval)
     historic.reset_index(drop=True, inplace=True)
-    # historic = historic[(historic.shift(1) != historic).sum(axis=1) > 1].reset_index(drop=True)
+    historic = historic[(historic.shift(1) != historic).sum(axis=1) > 1].reset_index(drop=True)
     return historic
 
 

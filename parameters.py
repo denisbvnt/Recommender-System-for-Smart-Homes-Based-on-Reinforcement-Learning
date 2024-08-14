@@ -1,7 +1,7 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
-STATE_TYPES = ['single', 'multiple']
+STATE_TYPES = ['multiple', 'single']
 
 # Recommendation Wall
 USE_WALL = False

@@ -11,7 +11,7 @@ from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumu
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N, LEARNING_RATE, \
     DISCOUNT, STATE_TYPES
 from joblib import Parallel, delayed
-
+from tqdm import tqdm
 
 def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
     start_time = datetime.now()
@@ -52,7 +52,8 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
     list(Parallel(n_jobs=-1)(delayed(run_experiment)(
         historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
         params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
-    ) for param_combination in params_combinations))
+    ) for param_combination in tqdm(params_combinations)))
+
     end_time = datetime.now()
     print(f'\nTime to run all experiments: {(end_time-start_time).total_seconds()} seconds')
 
@@ -148,6 +149,6 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     f = open(run_path + '/info.txt', 'w')
     f.write(str(info))
     f.close()
-    print(f'|{algorithm}|{state_type}| Experiment {i} succesfully!')
-    print(info)
-    print('-' * 150)
+    # print(f'|{algorithm}|{state_type}| Experiment {i} succesfully!')
+    # print(info)
+    # print('-' * 150)

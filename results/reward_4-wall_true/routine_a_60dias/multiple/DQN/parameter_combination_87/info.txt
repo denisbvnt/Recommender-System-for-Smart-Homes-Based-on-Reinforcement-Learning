@@ -1,0 +1,1 @@
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'random', 'update_mode': 'dynamic', 'action_selector_name': 'rb-epsilon-greedy', 'seed': 0, 'lr': 0.001, 'discount': 0.95}, 'status': 'OK!', 'runtime': '1255.566271 seconds'}

@@ -1,0 +1,1 @@
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'random', 'update_mode': 'fix', 'action_selector_name': 'softmax', 'seed': 0, 'lr': 0.001, 'discount': 0.85}, 'status': 'OK!', 'runtime': '931.775408 seconds'}

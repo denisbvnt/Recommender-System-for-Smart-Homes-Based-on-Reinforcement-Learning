@@ -7,7 +7,7 @@ from data_treatment import multiple_to_single_state
 from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, average_trend_states, accuracy_per_day, cumulative_average_accuracy, \
-    cumulative_average_reward, general_average, cumulative_sum_reward, dayli_user_interaction
+    cumulative_average_reward, general_average, cumulative_sum_reward, daily_user_interaction
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, UPDATE_MODE, N, LEARNING_RATE, \
     DISCOUNT, STATE_TYPES
 from joblib import Parallel, delayed
@@ -136,9 +136,9 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     # fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict)
     # fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
     #
-    user_interaction_counter_df.to_csv(f'{run_path}/result_data/dayli_user_interactions.csv', index=0)
-    fig8 = dayli_user_interaction(user_interaction_counter_df, rooms_actuators_dict)
-    fig8.savefig(f'{run_path}/graphs/dayli_user_interactions.png')
+    user_interaction_counter_df.to_csv(f'{run_path}/result_data/daily_user_interactions.csv', index=0)
+    fig8 = daily_user_interaction(user_interaction_counter_df, rooms_actuators_dict)
+    fig8.savefig(f'{run_path}/graphs/daily_user_interactions.png')
 
     # Parameters
     info = {'algorithm': algorithm,

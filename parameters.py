@@ -32,7 +32,7 @@ TAU = 1e-3
 DEVICE = 'cuda'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = True
-ROUTINE_CHANGE_IN_DAY = None
+ROUTINE_CHANGE_IN_DAY = 30
 
 
 # Epsilon-greedy or Reward-based-epsilon-greedy

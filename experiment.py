@@ -116,11 +116,19 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
     daily_reward_df = pd.DataFrame(daily_reward_dict)
     daily_accuracy_df = pd.DataFrame(daily_accuracy_dict)
     # real_states_df = pd.DataFrame(real_states)
-    user_interaction_counter_df = (pd.DataFrame.from_dict(user_interaction_counter, orient='index', ).reset_index()
-                                   .rename(columns={'index':'experiment_day'}))
-
+    rec_user_interaction_sum_per_day = (pd.DataFrame.from_dict(user_interaction_counter, orient='index').reset_index()
+                                   .rename(columns={'index':'experiment_day'})).set_index('experiment_day')
+    differences = (historic != historic.shift(-1))[device_list]
+    differences['experiment_day'] = historic['timestamp'].dt.date
+    differences = differences[:-1]
+    differences = differences.groupby('experiment_day').sum().reset_index()
+    starting_date = differences['experiment_day'].min()
+    differences['experiment_day'] = differences['experiment_day'].apply(lambda x: (x - starting_date).days + 1)
+    historic_user_interaction_sum_per_day = differences.set_index('experiment_day')
+    user_interaction_reduction = ((historic_user_interaction_sum_per_day - rec_user_interaction_sum_per_day)/
+                                  historic_user_interaction_sum_per_day)
     # print('_' * 50)
     # print('Experiment completed successfully!')
     # print('_' * 50)
     # print('\n')
-    return daily_accuracy_df, daily_reward_df, user_interaction_counter_df
+    return daily_accuracy_df, daily_reward_df, user_interaction_reduction

@@ -63,8 +63,9 @@ def reward_per_day(dataframe, rooms_dict, mode):
 
 
 def daily_user_interaction(dataframe, rooms_dict):
+    y_min = round(dataframe.min().min(), -1)
     y_max = round(dataframe.max().max(), -1)
-    y_ticks = list(np.arange(start=0, stop=y_max+1, step=y_max//5))
+    y_ticks = list(np.arange(start=y_min, stop=y_max+1, step=(y_max-y_min)//5))
     graph_max_lenght = max([len(device_list) for device_list in list(rooms_dict.values())])
     fig = plt.figure(figsize=(4 * graph_max_lenght, 2 * len(rooms_dict)))
     j = 0

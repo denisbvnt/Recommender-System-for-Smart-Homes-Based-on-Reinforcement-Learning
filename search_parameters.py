@@ -69,7 +69,7 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                            actuators_list=actuators_list, **params)
 
-    (daily_accuracy, rewards, user_interaction_counter_df) = experiment(historic, env, agents, device_list, SECS_TO_REC)
+    (daily_accuracy, rewards, user_interaction_reduction) = experiment(historic, env, agents, device_list, SECS_TO_REC)
 
     # Create dirs and files
     path = 'results'
@@ -136,8 +136,10 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     # fig7, result_df6 = cumulative_sum_reward(rewards, rooms_actuators_dict)
     # fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
     #
-    user_interaction_counter_df.to_csv(f'{run_path}/result_data/daily_user_interactions.csv', index=0)
-    fig8 = daily_user_interaction(user_interaction_counter_df, rooms_actuators_dict)
+    user_interaction_reduction.to_csv(f'{run_path}/result_data/user_interaction_reduction.csv', index=0)
+    fig8 = daily_user_interaction(user_interaction_reduction, rooms_actuators_dict)
+
+
     fig8.savefig(f'{run_path}/graphs/daily_user_interactions.png')
 
     # Parameters

@@ -88,8 +88,8 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
         os.mkdir('/'.join([principal_path, state_type]))
     principal_path = '/'.join([principal_path, state_type])
 
-    if 'experiment_general_results' not in os.listdir(principal_path):
-        os.mkdir(principal_path + '/experiment_general_results')
+    # if 'experiment_general_results' not in os.listdir(principal_path):
+    #     os.mkdir(principal_path + '/experiment_general_results')
 
     if algorithm not in os.listdir(principal_path):
         os.mkdir(principal_path + f'/{algorithm}')
@@ -137,10 +137,10 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     # fig7.savefig(f'{run_path}/graphs/cumulative_sum_reward.png')
     #
     user_interaction_reduction.to_csv(f'{run_path}/result_data/user_interaction_reduction.csv', index=0)
-    fig8 = daily_user_interaction(user_interaction_reduction, rooms_actuators_dict)
-
-
-    fig8.savefig(f'{run_path}/graphs/daily_user_interactions.png')
+    # fig8 = daily_user_interaction(user_interaction_reduction, rooms_actuators_dict)
+    #
+    #
+    # fig8.savefig(f'{run_path}/graphs/daily_user_interactions.png')
 
     # Parameters
     info = {'algorithm': algorithm,

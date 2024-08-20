@@ -125,6 +125,6 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
     starting_date = differences['experiment_day'].min()
     differences['experiment_day'] = differences['experiment_day'].apply(lambda x: (x - starting_date).days + 1)
     historic_user_interaction_sum_per_day = differences.set_index('experiment_day')
-    user_interaction_reduction = ((historic_user_interaction_sum_per_day - rec_user_interaction_sum_per_day)/
-                                  historic_user_interaction_sum_per_day)
+    user_interaction_reduction = (((historic_user_interaction_sum_per_day + 1) - rec_user_interaction_sum_per_day)/
+                                  (historic_user_interaction_sum_per_day + 1))
     return daily_accuracy_df, daily_reward_df, user_interaction_reduction

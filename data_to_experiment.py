@@ -74,7 +74,7 @@ def transform(df):
 
 
 def remove_message_timestamp(message):
-    regex = r"'t': \d+\.\d+, "
+    regex = r"'time': \d+\.\d+, "
     new_message = re.sub(regex, '', message)
     return new_message
 

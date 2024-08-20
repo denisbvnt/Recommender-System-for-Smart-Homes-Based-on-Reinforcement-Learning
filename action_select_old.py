@@ -1,0 +1,109 @@
+import numpy as np
+import torch.nn.functional as F
+from parameters import DECAY_EVERY, EPSILON_DECAY, EPSILON_INIT, EPSILON_MIN, T, MIN_T, MAX_T
+
+
+class SoftmaxSelector:
+    def __init__(self, action_size, T=10):
+        self.T = T
+        self.action_size = action_size
+
+    def select(self, q_values):
+        probs = F.softmax(q_values * self.T, dim=1)
+        action = probs.multinomial(num_samples=1)
+        return int(action.data[0,0])
+
+    def get_param(self):
+        return self.T
+
+    def set_param(self, avg_reward):
+        pass
+
+
+class DecayingEpsilonGreedySelector:
+    def __init__(self, action_size, decay_every, epsilon_decay=0.9, epsilon_init=1, epsilon_min=0):
+        self.epsilon = epsilon_init
+        self.action_size = action_size
+        self.decay_every = decay_every
+        self.epsilon_decay = epsilon_decay
+        self.epsilon_min = epsilon_min
+        self.timestep = 0
+
+    def select(self, q_values):
+        if np.random.uniform() < self.epsilon:
+            result = np.random.choice(range(self.action_size))  # Random action (left or right).
+        else:
+            result = int(np.argmax(q_values))  # Greedy action for state
+        self.timestep += 1
+        self.decaying_epsilon()
+        return int(result)
+
+    def decaying_epsilon(self):
+        if (not self.timestep % self.decay_every):
+            self.epsilon *= self.epsilon_decay
+            self.epsilon = max(self.epsilon_min, self.epsilon)
+
+    def get_param(self):
+        return self.epsilon
+
+    def set_param(self, avg_reward):
+        pass
+
+
+class RewardBasedSoftmaxSelector:
+    def __init__(self, action_size, min_T=10, max_T=200):
+        self.min_T = min_T
+        self.max_T = max_T
+        self.T = min_T
+        self.action_size = action_size
+
+    def select(self, q_values):
+        probs = F.softmax(q_values * self.T, dim=1)
+        action = probs.multinomial(num_samples=1)
+        return int(action.data[0,0])
+
+    def get_param(self):
+        return self.T
+
+    def set_param(self, avg_reward):
+        # Maior reward | Maior T
+        self.T = max(self.min_T, self.max_T * (1 + avg_reward))
+        # self.T = max(self.min_T, self.max_T * avg_reward)
+
+
+class RewardBasedEpsilonGreedySelector:
+    def __init__(self, action_size, epsilon_init=1, epsilon_min=0):
+        self.epsilon = epsilon_init
+        self.action_size = action_size
+        self.epsilon_max = epsilon_init
+        self.epsilon_min = epsilon_min
+
+    def select(self, q_values):
+        if np.random.uniform() < self.epsilon:
+            result = np.random.choice(range(self.action_size))  # Random action (left or right).
+        else:
+            result = int(np.argmax(q_values))  # Greedy action for state
+        return int(result)
+
+    def get_param(self):
+        return self.epsilon
+
+    def set_param(self, avg_reward):
+        # Maior reward | Menor epsilon
+        value = self.epsilon_max if abs(avg_reward) >= 0.5 else self.epsilon_max/2
+        self.epsilon = max(self.epsilon_min, value * abs(avg_reward))
+        # self.epsilon = max(self.epsilon_min, value * (1 - avg_reward))
+
+
+def get_action_selector(action_selector_name):
+    if action_selector_name == 'softmax':
+        action_selector = SoftmaxSelector(T=T)
+    elif action_selector_name == 'epsilon-greedy':
+        action_selector = DecayingEpsilonGreedySelector(decay_every=DECAY_EVERY, epsilon_max=EPSILON_INIT,
+                              epsilon_decay=EPSILON_DECAY, epsilon_min=EPSILON_MIN)
+    elif action_selector_name == 'rb-softmax':
+        action_selector = RewardBasedSoftmaxSelector(min_T=MIN_T, max_T=MAX_T)
+    elif action_selector_name == 'rb-epsilon-greedy':
+        action_selector = RewardBasedEpsilonGreedySelector(epsilon_max=EPSILON_INIT, epsilon_decay=EPSILON_DECAY,
+                                                           epsilon_min=EPSILON_MIN)
+    return action_selector

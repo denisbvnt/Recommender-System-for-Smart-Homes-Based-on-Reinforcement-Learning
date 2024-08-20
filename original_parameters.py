@@ -1,7 +1,7 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
-STATE_TYPES = ['single', 'multiple']
+STATE_TYPES = ['single']
 
 # Recommendation Wall
 USE_WALL = True
@@ -11,7 +11,7 @@ SECS_IN_WALL = 60
 # Random Search
 # Global
 ALGORITHMS = ['Differential Semi-gradient n-step SARSA', 'DQN'] #Used algorithm
-ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
+ACTION_SELECTORS = ['rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
 # Only DQN
@@ -29,7 +29,7 @@ N = [1, 2, 3, 5]
 LEARNING_RATE = [1e-3]
 DISCOUNT = [0.85]
 TAU = 1e-3
-DEVICE = 'cpu'
+DEVICE = 'cuda'
 INTERVAL_TIME_MINUTES = 10
 SINCOS = True
 ROUTINE_CHANGE_IN_DAY = None

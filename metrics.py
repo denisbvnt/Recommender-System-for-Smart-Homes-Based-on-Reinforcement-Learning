@@ -78,7 +78,7 @@ def daily_user_interaction(dataframe, rooms_dict):
             plt.yticks(y_ticks)
             if ROUTINE_CHANGE_IN_DAY:
                 s = 'Routine change'
-                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=0, ymax=y_max, colors='red', label=s)
+                line = plt.vlines(x=ROUTINE_CHANGE_IN_DAY, linestyles='dashed', ymin=y_min, ymax=y_max, colors='red', label=s)
             if i == 0:
                 s = f'{str.upper(room)}'
                 plt.text(x=-15, y=np.median(y_ticks), s=s, rotation='vertical', fontsize=14,

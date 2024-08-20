@@ -16,12 +16,12 @@ def main():
     # SELECT FOLDERS
     msg = 'SELECT ONE OR MORE DATASETS TO EXPERIMENT, SEPARATED BY SPACE'
     print('=' * len(msg))
-    print('SELECT ONE OR MORE DATASETS TO EXPERIMENT, SEPARATED BY SPACE')
+    print(msg)
     print('-' * len(msg))
     for i, folder in enumerate(folder_list):
         print(f'[{i}]: {folder}')
     print('=' * len(msg))
-    code_list = list(map(int, list(input('CODES: '))))
+    code_list = list(map(int, list(input('CODES: ').split(' '))))
     use_folders = [folder_list[code] for code in code_list]
 
     for folder_name in use_folders:

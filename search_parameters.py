@@ -14,7 +14,6 @@ from joblib import Parallel, delayed
 from tqdm import tqdm
 
 def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
-    start_time = datetime.now()
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
     device_list = actuators_list + sensors_list
 
@@ -53,9 +52,6 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
         historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
         params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
     ) for param_combination in tqdm(params_combinations)))
-
-    end_time = datetime.now()
-    print(f'\nTime to run all experiments: {(end_time-start_time).total_seconds()} seconds')
 
 def run_experiment(historic, device_list, rooms_actuators_dict, params, experiment_path, dataset_name):
     start_time = datetime.now()

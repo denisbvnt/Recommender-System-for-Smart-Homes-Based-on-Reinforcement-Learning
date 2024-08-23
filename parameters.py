@@ -10,7 +10,7 @@ SECS_IN_WALL = 60
 
 # Random Search
 # Global
-ALGORITHMS = ['Differential Semi-gradient n-step SARSA', 'DQN'] #Used algorithm
+ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
 ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
@@ -18,8 +18,8 @@ SECS_TO_REC = None #Used recommendation type and time
 EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
-UPDATE_MODE = ['fix', 'dynamic']
-UPDATE_FREQUENCE_MAX = 10
+UPDATE_MODE = ['dynamic', 'fix']
+UPDATE_FREQUENCE_MAX = 50
 
 # Only Differential Semi-gradient n-step SARSA
 N = [1, 2, 3, 5]

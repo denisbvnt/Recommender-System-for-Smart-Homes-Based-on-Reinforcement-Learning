@@ -158,7 +158,6 @@ class DQNAgent(Agent):
         self.dev_id = dev_id
         self.unique_states = []
         self.discount = discount
-        self.last_reward = None
 
     def step(self, observation, action, reward, next_state):
         """Perform a training iteration on a batch of data sampled from the experience
@@ -205,10 +204,11 @@ class DQNAgent(Agent):
 
     def set_update_frequence(self, avg_reward):
         # Variation between 1 and 10
-        if self.last_reward and self.update_mode == 'dynamic' and avg_reward != self.last_reward:
-            # self.update_frequence = int(max(1, round(((self.update_frequence**(1/2)) * (1 - abs(avg_reward)))**2)))
-            self.update_frequence = max(1, round(int(self.update_frequence / (avg_reward / self.last_reward))))
-        self.last_reward = avg_reward
+        if self.update_mode == 'dynamic':
+            self.update_frequence = int(max(1, round(((self.update_frequence ** (1 / 2)) * avg_reward) ** 2)))
+        # if self.last_reward and self.update_mode == 'dynamic' and avg_reward != self.last_reward:
+        #     self.update_frequence = max(1, round(int(self.update_frequence / (avg_reward / self.last_reward))))
+        # self.last_reward = avg_reward
 
     def soft_update(self, tau):
         for target_param, local_param in zip(self.target_nn.parameters(), self.local_nn.parameters()):

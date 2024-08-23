@@ -54,4 +54,7 @@ def main():
 
 
 if __name__ == "__main__":
+    start_time = datetime.now()
     main()
+    end_time = datetime.now()
+    print(f'\nTime to run all experiments: {(end_time - start_time).total_seconds()} seconds')

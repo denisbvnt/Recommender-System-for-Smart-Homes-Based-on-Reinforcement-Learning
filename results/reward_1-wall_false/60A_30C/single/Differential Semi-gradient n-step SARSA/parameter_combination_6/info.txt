@@ -1,0 +1,1 @@
+{'algorithm': 'Differential Semi-gradient n-step SARSA', 'state_type': 'single', 'params': {'n': 1, 'action_selector_name': 'softmax', 'seed': 0, 'lr': 0.001}, 'status': 'OK!', 'runtime': '1945.989092 seconds'}

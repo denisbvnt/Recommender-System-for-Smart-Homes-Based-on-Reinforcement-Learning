@@ -57,7 +57,7 @@ def experiment(historic, environment, agents, device_list, secs_to_rec=None):
             for actuator_id in actuators_list:
                 environment.activated_actuator = actuator_id
                 if t > 0:
-                    reward, accuracy = environment.get_reward(recommended_observation)
+                    reward, accuracy = environment.get_reward4(recommended_observation)
                     if recommended_observation[actuator_id] != observation[actuator_id] and experimented_days < total_experimented_days:
                         user_interaction_counter[experimented_days + 1][actuator_id] += 1
 

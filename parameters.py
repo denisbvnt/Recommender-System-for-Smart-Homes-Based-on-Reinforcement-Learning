@@ -4,7 +4,7 @@ PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
 STATE_TYPES = ['multiple', 'single']
 
 # Recommendation Wall
-USE_WALL = False
+USE_WALL = True
 MAX_N = 5
 SECS_IN_WALL = 60
 

@@ -19,7 +19,7 @@ EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
 UPDATE_MODE = ['dynamic', 'fix']
-UPDATE_FREQUENCE_MAX = 50
+UPDATE_FREQUENCE_MAX = 50 #Era 10
 
 # Only Differential Semi-gradient n-step SARSA
 N = [1, 2, 3, 5]

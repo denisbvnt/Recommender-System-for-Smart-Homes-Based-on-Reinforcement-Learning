@@ -118,6 +118,42 @@ class Environment:
                     hits += 1 / n_states
         return reward, hits
 
+    def get_reward5(self, recommended_observation):
+        # RECOMPENSA POSITIVA
+        # Se errar o estado primário, a recompensa é 0
+        # Caso acerte, a recompensa aumenta em (1/tamanho_do_estado) a cada acerto de estado específico
+        # Recompensa entre 0 e 1
+        reward = 0
+        hits = 0
+        decoded_recommended_observation = self.encoder.decode(recommended_observation.copy())
+        decoded_observation = self.encoder.decode(self.observation.copy())
+        # Cálculo de recompensa
+        decoded_observation_to_act = decoded_observation[self.activated_actuator][0]['status']
+        recommended_states_to_act = decoded_recommended_observation[self.activated_actuator][0]['status']
+        n_states = len(recommended_states_to_act)
+        is_categorical = {state['code']: type(state['value']) == str for state in decoded_observation_to_act}
+        for real_state, recommended_state in zip(decoded_observation_to_act, recommended_states_to_act):
+            if is_categorical[real_state['code']]:
+                if real_state['value'] != recommended_state['value']:
+                    if recommended_state['code'] in PRIMARY_STATES:
+                        return 0, 0
+                else:
+                    reward += 1
+                    hits += 1
+            else:
+                if real_state['value'] != recommended_state['value']:
+                    if recommended_state['code'] in PRIMARY_STATES:
+                        return 0, 0
+                    reward += (1 - abs((recommended_state['value'] - real_state['value']) /
+                                       max(recommended_state['value'], real_state['value'])) ** (1 / 2))
+                else:
+                    reward += 1
+                    hits += 1
+        reward = reward / n_states
+        if hits == n_states:
+            reward += 1
+        return reward, hits / n_states
+
     def user_interaction(self, interaction_observation):
         # No momento ele indica mudança com a mudança das variáveis de tempo
         self.last_timestamp = self.current_timestamp

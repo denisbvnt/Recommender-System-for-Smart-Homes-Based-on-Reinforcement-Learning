@@ -150,7 +150,7 @@ class Environment:
                     reward += 1
                     hits += 1
         reward = reward / n_states
-        if hits == n_states:
+        if n_states > 1 and hits == n_states:
             reward += 1
         return reward, hits / n_states
 

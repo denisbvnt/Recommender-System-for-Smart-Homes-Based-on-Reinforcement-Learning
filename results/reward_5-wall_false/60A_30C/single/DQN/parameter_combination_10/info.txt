@@ -1,1 +1,1 @@
-{'algorithm': 'DQN', 'state_type': 'single', 'params': {'experience_type': 'last', 'update_mode': 'dynamic', 'action_selector_name': 'softmax', 'seed': 0, 'lr': 0.0001, 'discount': 0.85}, 'status': 'OK!', 'runtime': '1096.495204 seconds'}
+{'algorithm': 'DQN', 'state_type': 'single', 'params': {'experience_type': 'last', 'update_mode': 'dynamic', 'action_selector_name': 'softmax', 'seed': 0, 'lr': 0.0001, 'discount': 0.85}, 'status': 'OK!', 'runtime': '1798.11652 seconds'}

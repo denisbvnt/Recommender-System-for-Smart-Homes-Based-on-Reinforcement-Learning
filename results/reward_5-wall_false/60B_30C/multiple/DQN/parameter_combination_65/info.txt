@@ -1,1 +1,1 @@
-{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'random', 'update_mode': 'dynamic', 'action_selector_name': 'rb-epsilon-greedy', 'seed': 0, 'lr': 0.0001, 'discount': 0.9}, 'status': 'OK!', 'runtime': '2355.974347 seconds'}
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'random', 'update_mode': 'dynamic', 'action_selector_name': 'rb-epsilon-greedy', 'seed': 0, 'lr': 0.0001, 'discount': 0.9}, 'status': 'OK!', 'runtime': '2432.464648 seconds'}

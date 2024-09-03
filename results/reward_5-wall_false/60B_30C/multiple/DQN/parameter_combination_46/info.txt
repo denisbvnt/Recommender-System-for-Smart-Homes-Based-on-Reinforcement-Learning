@@ -1,1 +1,1 @@
-{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'last', 'update_mode': 'fix', 'action_selector_name': 'rb-softmax', 'seed': 0, 'lr': 0.0001, 'discount': 0.85}, 'status': 'OK!', 'runtime': '2545.873656 seconds'}
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'last', 'update_mode': 'fix', 'action_selector_name': 'rb-softmax', 'seed': 0, 'lr': 0.0001, 'discount': 0.85}, 'status': 'OK!', 'runtime': '2589.788363 seconds'}

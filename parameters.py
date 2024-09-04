@@ -1,7 +1,7 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
                   'doorcontact_state', 'switch_power']
-STATE_TYPES = ['multiple', 'single']
+STATE_TYPES = ['single']
 
 # Recommendation Wall
 USE_WALL = True
@@ -10,7 +10,7 @@ SECS_IN_WALL = 60
 
 # Random Search
 # Global
-ALGORITHMS = ['DQN', 'Differential Semi-gradient n-step SARSA'] #Used algorithm
+ALGORITHMS = ['DQN'] #Used algorithm
 ACTION_SELECTORS = ['epsilon-greedy', 'softmax', 'rb-epsilon-greedy', 'rb-softmax'] # ['epsilon-greedy', 'rb-epsilon-greedy']Used action selector
 SECS_TO_REC = None #Used recommendation type and time
 
@@ -19,7 +19,7 @@ EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
 UPDATE_MODE = ['dynamic', 'fix']
-UPDATE_FREQUENCE_MAX = 50 #Era 10
+UPDATE_FREQUENCE_MAX = 10 #Era 10
 
 # Only Differential Semi-gradient n-step SARSA
 N = [1, 2, 3, 5]

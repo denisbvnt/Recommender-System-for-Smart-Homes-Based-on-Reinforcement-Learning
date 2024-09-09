@@ -26,7 +26,7 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
                 'experience_type': EXPERIENCE_TYPES,
                 'update_mode': UPDATE_MODE,
                 'action_selector_name': ACTION_SELECTORS,
-                'seed': [0],
+                'seed': [0, 1, 2],
                 'lr': LEARNING_RATE,
                 'discount': DISCOUNT
             }
@@ -36,7 +36,7 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
                 'state_type': STATE_TYPES,
                 'n': N,
                 'action_selector_name': ACTION_SELECTORS,
-                'seed': [0],
+                'seed': [0, 1, 2],
                 'lr': LEARNING_RATE
             }
         params_combinations += [dict(zip(params, params_combination))

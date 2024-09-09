@@ -64,7 +64,7 @@ class RewardBasedSoftmaxSelector:
 
     def set_param(self, avg_reward):
         # Maior reward | Maior T
-        self.T = max(self.min_T, self.max_T * avg_reward)
+        self.T = max(self.min_T, self.max_T * min(avg_reward, 1))
         # if self.last_reward and avg_reward != self.last_reward:
         #     self.T = self.T * (avg_reward / self.last_reward)
         #     self.T = max(min(self.max_T, self.T), self.min_T)
@@ -90,7 +90,7 @@ class RewardBasedEpsilonGreedySelector:
     def set_param(self, avg_reward):
         # Maior reward | Menor epsilon
         value = self.epsilon_max if avg_reward <= 0.5 else self.epsilon_max / 2
-        self.epsilon = max(self.epsilon_min, value * (1 - avg_reward))
+        self.epsilon = max(self.epsilon_min, value * (1 - min(avg_reward, 1)))
         # if self.last_reward:
         #     self.epsilon *= self.epsilon_decay
         #     self.epsilon = max(self.epsilon_min, self.epsilon)

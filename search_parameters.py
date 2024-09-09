@@ -41,6 +41,10 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
             }
         params_combinations += [dict(zip(params, params_combination))
                                for params_combination in list(itertools.product(*params.values()))]
+    # APAGAR
+    params_combinations = params_combinations[-11:]
+    ########
+
     total_experiments = len(params_combinations)
 
     print('\n')

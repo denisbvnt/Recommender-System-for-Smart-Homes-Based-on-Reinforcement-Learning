@@ -1,0 +1,1 @@
+{'algorithm': 'DQN', 'state_type': 'single', 'params': {'experience_type': 'last', 'update_mode': 'fix', 'action_selector_name': 'epsilon-greedy', 'seed': 0, 'lr': 0.0001, 'discount': 0.95}, 'status': 'OK!', 'runtime': '3585.690807 seconds'}

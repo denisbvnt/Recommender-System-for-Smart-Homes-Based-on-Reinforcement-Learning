@@ -11,8 +11,8 @@ from torch.autograd import Variable
 
 from action_select import get_action_selector
 from tools import DQN, ReplayBuffer
-from parameters import LEARNING_RATE, DISCOUNT, TAU, DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE, \
-    USE_WALL, SECS_IN_WALL, MAX_N
+from parameters import DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE, \
+    USE_WALL, SECS_IN_WALL, MAX_N, TAU
 
 
 # TODO: Faz sentido salvar uma ação diferente da que foi realizada?
@@ -200,7 +200,7 @@ class DQNAgent(Agent):
         self.optimizer.zero_grad()
         loss.backward(retain_graph=True)
         self.optimizer.step()
-        self.soft_update(TAU)
+        self.soft_update()
 
     def set_update_frequence(self, avg_reward):
         # Variation between 1 and 10
@@ -210,9 +210,9 @@ class DQNAgent(Agent):
         #     self.update_frequence = max(1, round(int(self.update_frequence / (avg_reward / self.last_reward))))
         # self.last_reward = avg_reward
 
-    def soft_update(self, tau):
+    def soft_update(self):
         for target_param, local_param in zip(self.target_nn.parameters(), self.local_nn.parameters()):
-            target_param.data.copy_(tau*local_param.data + (1-tau)*target_param.data)
+            target_param.data.copy_(TAU*local_param.data + (1-TAU)*target_param.data)
 
 
 

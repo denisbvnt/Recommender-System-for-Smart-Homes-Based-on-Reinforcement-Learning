@@ -1,1 +1,0 @@
-{'algorithm': 'DQN', 'state_type': 'single', 'params': {'experience_type': 'last', 'update_mode': 'dynamic', 'action_selector_name': 'rb-softmax', 'seed': 1, 'lr': 0.001, 'discount': 0.9}, 'status': 'OK!', 'runtime': '1975.205087 seconds'}

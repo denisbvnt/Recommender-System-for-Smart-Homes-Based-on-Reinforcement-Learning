@@ -4,7 +4,7 @@ PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
 STATE_TYPES = ['single', 'multiple']
 
 # Recommendation Wall
-USE_WALL = False
+USE_WALL = True
 MAX_N = 5
 SECS_IN_WALL = 60
 
@@ -18,7 +18,6 @@ SECS_TO_REC = None #Used recommendation type and time
 EXPERIENCE_TYPES = ['last', 'random'] #Used batch of experiences to train
 BUFFER_SIZE = 1000
 BATCH_SIZE = 100
-UPDATE_MODE = ['dynamic', 'fix']
 UPDATE_FREQUENCE_MAX = 10
 
 # Only Differential Semi-gradient n-step SARSA

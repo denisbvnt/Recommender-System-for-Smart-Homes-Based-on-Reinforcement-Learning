@@ -11,7 +11,7 @@ from torch.autograd import Variable
 
 from action_select import get_action_selector
 from tools import DQN, ReplayBuffer
-from parameters import DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, UPDATE_MODE, \
+from parameters import DEVICE, UPDATE_FREQUENCE_MAX, BATCH_SIZE, BUFFER_SIZE, \
     USE_WALL, SECS_IN_WALL, MAX_N, TAU
 
 
@@ -86,9 +86,7 @@ class Agent:
             for recommendation in self.recommendation_list:
                 code = recommendation['code']
                 value = recommendation['value']
-
-                if len(self.recommendation_wall) > 0:
-                    self.clear_wall(code=code, value=value, current_timestamp=current_timestamp)
+                self.clear_wall(code=code, value=value, current_timestamp=current_timestamp)
 
                 if code not in self.recommendation_wall.keys():
                     self.unique_actions_dict[code] = set()
@@ -129,10 +127,9 @@ class Agent:
         if code in codes_in_wall:
             values_in_wall = list(self.recommendation_wall[code].keys())
             if value in values_in_wall:
-                sec = SECS_IN_WALL
                 n = int(self.recommendation_wall[code][value]['n'])
                 timestamp = self.recommendation_wall[code][value]['timestamp']
-                delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=sec * (2 ** n))
+                delete_in = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S.%f') + timedelta(seconds=SECS_IN_WALL * (2 ** n))
                 if current_timestamp >= delete_in:
                     self.recommendation_wall[code].pop(value)
                     if len(self.recommendation_wall[code]) == 0:
@@ -142,7 +139,7 @@ class DQNAgent(Agent):
     '''
     Deep Q-Network Agent
     '''
-    def __init__(self, dev_id, state_size, seed, action_selector, experience_type, update_mode, lr, discount):
+    def __init__(self, dev_id, state_size, seed, action_selector, experience_type, lr, discount):
         self.action_selector = action_selector
         self.state_size = state_size
         self.seed = random.seed(seed)
@@ -151,7 +148,6 @@ class DQNAgent(Agent):
         self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=lr)
         self.batch_size = BATCH_SIZE
         self.memory = ReplayBuffer(BUFFER_SIZE, BATCH_SIZE, experience_type)
-        self.update_mode = update_mode
         self.update_frequence = UPDATE_FREQUENCE_MAX
         self.timestep = 0
         self.reward_avg = 0
@@ -202,13 +198,13 @@ class DQNAgent(Agent):
         self.optimizer.step()
         self.soft_update()
 
-    def set_update_frequence(self, avg_reward):
-        # Variation between 1 and 10
-        if self.update_mode == 'dynamic':
-            self.update_frequence = int(max(1, round(((self.update_frequence ** (1 / 2)) * avg_reward) ** 2)))
-        # if self.last_reward and self.update_mode == 'dynamic' and avg_reward != self.last_reward:
-        #     self.update_frequence = max(1, round(int(self.update_frequence / (avg_reward / self.last_reward))))
-        # self.last_reward = avg_reward
+    # def set_update_frequence(self, avg_reward):
+    #     # Variation between 1 and 10
+    #     if self.update_mode == 'dynamic':
+    #         self.update_frequence = int(max(1, round(((self.update_frequence ** (1 / 2)) * avg_reward) ** 2)))
+    #     # if self.last_reward and self.update_mode == 'dynamic' and avg_reward != self.last_reward:
+    #     #     self.update_frequence = max(1, round(int(self.update_frequence / (avg_reward / self.last_reward))))
+    #     # self.last_reward = avg_reward
 
     def soft_update(self):
         for target_param, local_param in zip(self.target_nn.parameters(), self.local_nn.parameters()):
@@ -275,8 +271,7 @@ def create_agents(alg_name, state_size, actuators_list, **params):
             actuator: DQNAgent(
                 dev_id=actuator, state_size=state_size, seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name']),
-                experience_type=params['experience_type'], update_mode=params['update_mode'], lr=params['lr'],
-                discount=params['discount']
+                experience_type=params['experience_type'], lr=params['lr'], discount=params['discount']
             )
             for actuator in actuators_list
         }

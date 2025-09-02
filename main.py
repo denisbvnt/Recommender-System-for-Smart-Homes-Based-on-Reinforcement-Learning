@@ -2,9 +2,9 @@ import os
 from ast import literal_eval
 from datetime import datetime
 
-from parameters import INTERVAL_TIME_MINUTES, SINCOS, STATE_TYPES
+from parameters import INTERVAL_TIME_MINUTES, SINCOS
 import pandas as pd
-from data_treatment import create_dt_variables, sincos_transformation, multiple_to_single_state
+from data_treatment import create_dt_variables, sincos_transformation
 from search_parameters import parameters_searcher
 
 

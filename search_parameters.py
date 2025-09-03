@@ -12,8 +12,6 @@ from joblib import Parallel, delayed
 from tqdm import tqdm
 
 def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
-    data = data.iloc[:100]
-
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
     device_list = actuators_list + sensors_list
 
@@ -40,9 +38,6 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
             }
         params_combinations += [dict(zip(params, params_combination))
                                for params_combination in list(itertools.product(*params.values()))]
-    # APAGAR
-    print(len(params_combinations))
-    ########
 
     total_experiments = len(params_combinations)
 

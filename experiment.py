@@ -41,6 +41,8 @@ def experiment(historic, environment, agents, secs_to_rec=None):
             state = environment.state.copy().astype(np.float32)  # Pega o estado atual do ambiente. pós interação do usuário
             observation = environment.observation.copy()
             real_states.append({**{'timestamp': current_dt}, **current_state.copy()})
+            rec_runtime, train_runtime = {}, {}
+            rec_runtimes, train_runtimes = [], []
             for actuator_id in actuators_list:
                 environment.activated_actuator = actuator_id
                 if t > 0:
@@ -50,6 +52,12 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                     agents[actuator_id].step(last_observation, actions[actuator_id], reward,
                                              agents_recommended_state[actuator_id])  # Salva a transição de estado (St-1, At-1, R, St)
                 actions[actuator_id], agents_recommended_state[actuator_id] = agents[actuator_id].recommend(state, observation.copy(), environment)
+                rec_runtime[actuator_id] = agents[actuator_id].rec_runtime
+                if agents[actuator_id].train_runtime is not None:
+                    train_runtime[actuator_id] = agents[actuator_id].train_runtime
+            rec_runtimes.append(np.mean(list(rec_runtime.values())))
+            if len(train_runtime):
+                train_runtimes.append(np.mean(list(train_runtime.values())))
             recommended_states.append({**{'timestamp': current_dt}, **environment.observation.copy()})
             last_observation = observation.copy()
             recommended_observation = environment.observation.copy()
@@ -72,6 +80,7 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                     experiment_day_rewards[actuator_id] = []
                     experiment_day_accuracy[actuator_id] = []
             previous_date = current_dt.date()
+
     daily_reward_df = pd.DataFrame(daily_reward_dict)
     daily_accuracy_df = pd.DataFrame(daily_accuracy_dict)
     differences = (historic != historic.shift(-1))[actuators_list]
@@ -80,4 +89,4 @@ def experiment(historic, environment, agents, secs_to_rec=None):
     differences = differences.groupby('experiment_day').sum().reset_index()
     starting_date = differences['experiment_day'].min()
     differences['experiment_day'] = differences['experiment_day'].apply(lambda x: (x - starting_date).days + 1)
-    return daily_accuracy_df, daily_reward_df
+    return daily_accuracy_df, daily_reward_df, np.mean(train_runtimes), np.mean(rec_runtimes)

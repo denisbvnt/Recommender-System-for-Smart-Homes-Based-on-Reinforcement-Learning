@@ -1,5 +1,6 @@
 import itertools
 import os
+import random
 from datetime import datetime
 from agent import create_agents
 from data_treatment import multiple_to_single_state
@@ -11,7 +12,7 @@ from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYP
 from joblib import Parallel, delayed
 from tqdm import tqdm
 
-def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path):
+def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path, k):
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
     device_list = actuators_list + sensors_list
 
@@ -36,7 +37,12 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
                 'seed': [0, 1, 2],
                 'lr': LEARNING_RATE
             }
-        params_combinations += [dict(zip(params, params_combination))
+
+        if k != -1:
+            params_combinations += [dict(zip(params, params_combination))
+                                    for params_combination in random.sample(list(itertools.product(*params.values())), k//2)]
+        else:
+            params_combinations += [dict(zip(params, params_combination))
                                for params_combination in list(itertools.product(*params.values()))]
 
     total_experiments = len(params_combinations)
@@ -63,7 +69,7 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
     agents = create_agents(alg_name=algorithm, state_size=historic.drop('timestamp', axis=1).shape[1],
                            actuators_list=actuators_list, **params)
 
-    (daily_accuracy, rewards) = experiment(historic, env, agents, SECS_TO_REC)
+    (daily_accuracy, rewards, train_avg_runtime, rec_avg_runtime) = experiment(historic, env, agents, SECS_TO_REC)
 
     # Create dirs and files
     path = 'results'
@@ -116,7 +122,10 @@ def run_experiment(historic, device_list, rooms_actuators_dict, params, experime
             'state_type': state_type,
             'params': params,
             'status': 'OK!',
-            'runtime': str((datetime.now() - start_time).total_seconds()) + ' seconds'}
+            'runtime': str((datetime.now() - start_time).total_seconds()) + ' seconds',
+            'train_avg_runtime': train_avg_runtime,
+            'rec_avg_runtime': rec_avg_runtime
+            }
     f = open(run_path + '/info.txt', 'w')
     f.write(str(info))
     f.close()

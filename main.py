@@ -1,4 +1,5 @@
 import os
+import argparse
 from ast import literal_eval
 from datetime import datetime
 
@@ -9,6 +10,10 @@ from search_parameters import parameters_searcher
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--k', default=-1, type=int)
+    args = parser.parse_args()
+
     # Data load and treatment
     initial_path = 'data/transformed'
     experiment_path = str(datetime.now())
@@ -50,7 +55,8 @@ def main():
                                              drop=True)
         parameters_searcher(data=historic, sensors_list=sensors_list,
                             rooms_actuators_dict=rooms_actuators_dict,
-                            dataset_name=folder_name, experiment_path=experiment_path)
+                            dataset_name=folder_name, experiment_path=experiment_path,
+                            k=args.k)
 
 
 if __name__ == "__main__":

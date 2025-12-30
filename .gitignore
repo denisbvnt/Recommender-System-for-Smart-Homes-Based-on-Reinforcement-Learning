@@ -3,3 +3,5 @@
 /notebooks/Metrics/
 /notebooks/dataset_analysis/openshs-classification/
 /notebooks/dataset_analysis/saic-dataset/
+/.idea/
+/__pycache__/

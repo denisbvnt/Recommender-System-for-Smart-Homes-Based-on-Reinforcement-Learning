@@ -80,7 +80,7 @@ class Agent:
             recommended_state = environment.step(definitive_action, initial_observation.copy()).copy()
         else:
             recommended_state = state
-        self.recommendation_runtime = time.time() - start
+        self.rec_runtime = time.time() - start
         return action, recommended_state
 
     def wall(self, current_timestamp):
@@ -156,6 +156,8 @@ class DQNAgent(Agent):
         self.dev_id = dev_id
         self.unique_states = []
         self.discount = discount
+        self.train_runtime = None
+        self.rec_runtime = None
 
     def step(self, observation, action, reward, next_state):
         """Perform a training iteration on a batch of data sampled from the experience
@@ -233,6 +235,8 @@ class DifferentialSemigradientNstepSarsa(Agent):
         self.reward_avg = 0
         self.dev_id = dev_id
         self.unique_states = []
+        self.train_runtime = None
+        self.rec_runtime = None
 
     def step(self, observation, action, reward, next_state):
         if observation[self.dev_id] not in self.unique_states:

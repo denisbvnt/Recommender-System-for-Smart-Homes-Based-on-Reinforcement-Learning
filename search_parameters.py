@@ -40,7 +40,8 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
 
         if k != -1:
             params_combinations += [dict(zip(params, params_combination))
-                                    for params_combination in random.sample(list(itertools.product(*params.values())), k//2)]
+                                    for params_combination in random.sample(list(itertools.product(*params.values())),
+                                                                            1 if k//2 == 0 else k//2)]
         else:
             params_combinations += [dict(zip(params, params_combination))
                                for params_combination in list(itertools.product(*params.values()))]

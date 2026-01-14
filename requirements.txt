@@ -33,7 +33,7 @@ python-dateutil==2.8.2
 pytz==2023.3.post1
 six==1.16.0
 sympy==1.12
-torch~=1.11.0+cu115
+torch~=1.11.0
 triton==2.1.0
 typing_extensions==4.8.0
 tzdata==2023.3

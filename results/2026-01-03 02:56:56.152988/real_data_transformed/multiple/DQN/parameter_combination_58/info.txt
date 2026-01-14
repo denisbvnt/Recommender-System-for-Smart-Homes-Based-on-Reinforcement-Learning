@@ -1,0 +1,1 @@
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'last', 'action_selector_name': 'rb-softmax', 'seed': 1, 'lr': 0.001, 'discount': 0.9}, 'status': 'OK!', 'runtime': '80.740691 seconds', 'train_avg_runtime': np.float64(0.0021293958028157554), 'rec_avg_runtime': np.float64(0.001739501953125)}

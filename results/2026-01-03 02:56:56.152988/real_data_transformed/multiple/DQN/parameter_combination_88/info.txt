@@ -1,0 +1,1 @@
+{'algorithm': 'DQN', 'state_type': 'multiple', 'params': {'experience_type': 'random', 'action_selector_name': 'epsilon-greedy', 'seed': 2, 'lr': 0.0001, 'discount': 0.95}, 'status': 'OK!', 'runtime': '80.075906 seconds', 'train_avg_runtime': np.float64(0.0020830631256103516), 'rec_avg_runtime': np.float64(0.0018931229909261067)}

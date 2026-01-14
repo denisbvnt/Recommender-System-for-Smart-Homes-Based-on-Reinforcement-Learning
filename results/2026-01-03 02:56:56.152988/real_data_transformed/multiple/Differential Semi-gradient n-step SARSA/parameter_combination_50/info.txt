@@ -1,0 +1,1 @@
+{'algorithm': 'Differential Semi-gradient n-step SARSA', 'state_type': 'multiple', 'params': {'n': 3, 'action_selector_name': 'epsilon-greedy', 'seed': 0, 'lr': 0.0001}, 'status': 'OK!', 'runtime': '109.11429 seconds', 'train_avg_runtime': np.float64(0.001617431640625), 'rec_avg_runtime': np.float64(0.001648267110188802)}

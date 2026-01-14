@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 import torch
 import random
+import time
 import torch.nn as nn
 import numpy as np
 
@@ -46,7 +47,7 @@ class Agent:
         pass
 
     def recommend(self, state, initial_observation, environment):
-        # TODO: Verificar se o retorno tá certo
+        start = time.time()
         actuator_id = environment.activated_actuator
         previous_observation = environment.observation.copy()
 
@@ -77,9 +78,10 @@ class Agent:
             definitive_action = environment.encoder.encode(decoded_previous_observation.copy())[actuator_id]
             environment.step(definitive_action)
             recommended_state = environment.step(definitive_action, initial_observation.copy()).copy()
-            return action, recommended_state
         else:
-            return action, state
+            recommended_state = state
+        self.rec_runtime = time.time() - start
+        return action, recommended_state
 
     def wall(self, current_timestamp):
         if len(self.recommendation_list) > 0:
@@ -154,6 +156,8 @@ class DQNAgent(Agent):
         self.dev_id = dev_id
         self.unique_states = []
         self.discount = discount
+        self.train_runtime = None
+        self.rec_runtime = None
 
     def step(self, observation, action, reward, next_state):
         """Perform a training iteration on a batch of data sampled from the experience
@@ -178,7 +182,9 @@ class DQNAgent(Agent):
         if self.timestep % self.update_frequence == 0:
             if len(self.memory) > self.batch_size:
                 experiences = self.memory.sample()
+                start = time.time()
                 self.learn(experiences)
+                self.train_runtime = time.time() - start
 
     def learn(self, experiences):
         states, actions, rewards, next_states = experiences
@@ -229,6 +235,8 @@ class DifferentialSemigradientNstepSarsa(Agent):
         self.reward_avg = 0
         self.dev_id = dev_id
         self.unique_states = []
+        self.train_runtime = None
+        self.rec_runtime = None
 
     def step(self, observation, action, reward, next_state):
         if observation[self.dev_id] not in self.unique_states:
@@ -241,7 +249,9 @@ class DifferentialSemigradientNstepSarsa(Agent):
         T = self.timestep - self.n + 1
         if T >= 0:
             experiences = self.memory.sample()
+            start = time.time()
             self.learn(experiences)
+            self.train_runtime = time.time() - start
 
     def learn(self, experiences):
         states, actions, rewards, _ = experiences

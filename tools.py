@@ -39,6 +39,7 @@ class DQN(nn.Module):
                 for last, current in zip(last_param, current_param):
                     current.data.copy_(last.data)
 
+
 class ReplayBuffer:
     """Experience replay buffer that samples uniformly."""
     def __init__(self, buffer_size, batch_size, experience_type):
@@ -69,6 +70,7 @@ class ReplayBuffer:
         rewards = torch.from_numpy(np.vstack([e.reward for e in experiences if e is not None])).float().to(DEVICE)
         next_states = torch.from_numpy(np.vstack([e.next_state for e in experiences if e is not None])).float().to(DEVICE)
         return (states, actions, rewards, next_states)
+
 
 class StateEncoder:
     def __init__(self):

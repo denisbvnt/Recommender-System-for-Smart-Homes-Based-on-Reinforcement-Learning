@@ -59,7 +59,7 @@ def transform_data(dataframe: pd.DataFrame, device_column: str, device_state_col
                 elif "'value': 'OFF'" in first_non_null_state:
                     first_non_null_state = first_non_null_state.replace("'value': 'OFF'", "'value': 'ON'")
                 historic[column] = historic[column].fillna(first_non_null_state)
-            historic[column] = historic[column].apply(remove_message_timestamp)
+            historic[column] = historic[column].apply(filter_status)
             historic[column] = historic[column].apply(ast.literal_eval)
     historic.reset_index(drop=True, inplace=True)
     historic = historic[(historic.shift(1) != historic).sum(axis=1) > 1].reset_index(drop=True)
@@ -72,12 +72,9 @@ def transform(df):
     column_order = ['timestamp'] + list(new_data.drop('timestamp', axis=1).columns)
     return new_data[column_order]
 
-
-def remove_message_timestamp(message):
-    regex = r"'t': \d+\.\d+, "
-    new_message = re.sub(regex, '', message)
-    return new_message
-
+def filter_status(input_string):
+    pattern = r"\{[^{}]*('code':\s*'[^']+')[^{}]*('value':\s*(?:'[^']+'|[^,}]+))[^{}]*\}"
+    return re.sub(pattern, r"{\1, \2}", input_string)
 
 def verify_files(archive_csv):
     archive_name = archive_csv.split('.csv')[0]

@@ -1,6 +1,6 @@
 # Devices variables
 PRIMARY_STATES = ['switch', 'switch_1', 'presence_state', 'switch_led',
-                  'doorcontact_state', 'switch_power']
+                  'doorcontact_state', 'switch_power', 'humidity_value']
 STATE_TYPES = ['single', 'multiple']
 
 # Recommendation Wall

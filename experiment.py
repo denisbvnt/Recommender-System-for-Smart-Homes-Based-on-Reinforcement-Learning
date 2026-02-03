@@ -1,4 +1,3 @@
-from pympler import asizeof
 from datetime import timedelta
 import numpy as np
 import pandas as pd
@@ -77,7 +76,8 @@ def experiment(historic, environment, agents, secs_to_rec=None):
                     last_accuracy = np.mean(experiment_day_accuracy[actuator_id])
                     daily_reward_dict[actuator_id] += experiment_day_rewards[actuator_id].copy()
                     daily_accuracy_dict[actuator_id].append(last_accuracy)
-                    agents[actuator_id].action_selector.set_param(last_average_reward)
+                    if agents[actuator_id].action_selector is not None:
+                        agents[actuator_id].action_selector.set_param(last_average_reward)
                     experiment_day_rewards[actuator_id] = []
                     experiment_day_accuracy[actuator_id] = []
             previous_date = current_dt.date()

@@ -8,7 +8,7 @@ from environment import Environment
 from experiment import experiment
 from metrics import reward_per_day, accuracy_per_day
 from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYPES, N, LEARNING_RATE, \
-    DISCOUNT, STATE_TYPES
+    DISCOUNT, STATE_TYPES, BATCH_SIZE
 from joblib import Parallel, delayed
 from tqdm import tqdm
 
@@ -36,6 +36,17 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
                 'action_selector_name': ACTION_SELECTORS,
                 'seed': [0, 1, 2],
                 'lr': LEARNING_RATE
+            }
+        elif algorithm == 'PPO':
+            params = {
+                'algorithm': [algorithm],
+                'state_type': STATE_TYPES,
+                'seed': [0, 1, 2],
+                'lr': LEARNING_RATE,
+                'discount': DISCOUNT,
+                'eps_clip': [0.1, 0.2],  # Faixa comum para o clipping
+                'k_epochs': [4, 8, 10],  # Quantidade de vezes que ele revisita a trajetória
+                'batch_size': [BATCH_SIZE]  # O tamanho da janela de trajetória antes de atualizar
             }
 
         if k != -1:

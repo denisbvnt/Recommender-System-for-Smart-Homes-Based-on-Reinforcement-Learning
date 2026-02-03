@@ -1,0 +1,1 @@
+{'algorithm': 'PPO', 'state_type': 'multiple', 'params': {'seed': 0, 'lr': 0.0001, 'discount': 0.85, 'eps_clip': 0.1, 'k_epochs': 4, 'batch_size': 100}, 'status': 'OK!', 'runtime': '1882.906949 seconds', 'train_avg_runtime': 0.014289140701293945, 'rec_avg_runtime': 0.00292513920710637}

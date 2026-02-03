@@ -274,6 +274,138 @@ class DifferentialSemigradientNstepSarsa(Agent):
         loss.backward(retain_graph=True)
         self.optimizer.step()
 
+import torch.nn.functional as F
+from torch.distributions import Categorical
+
+
+class PPOAgent(Agent):
+    def __init__(self, dev_id, state_size, seed, lr, discount, eps_clip=0.2, k_epochs=4):
+        self.dev_id = dev_id
+        self.state_size = state_size
+        self.discount = discount
+        self.eps_clip = eps_clip
+        self.k_epochs = k_epochs
+
+        # Actor: Rede que decide a ação
+        self.local_nn = DQN(state_size, seed).to(DEVICE)
+        # Critic: Rede que estima o valor V(s)
+        self.critic_nn = DQN(state_size, seed).to(DEVICE)
+
+        self.optimizer = torch.optim.Adam([
+            {'params': self.local_nn.parameters(), 'lr': lr},
+            {'params': self.critic_nn.parameters(), 'lr': lr}
+        ])
+
+        # Política antiga para o cálculo do ratio
+        self.policy_old = DQN(state_size, seed).to(DEVICE)
+        self.policy_old.load_state_dict(self.local_nn.state_dict())
+
+        # Buffer para trajetórias
+        self.states, self.actions, self.logprobs, self.rewards = [], [], [], []
+
+        self.timestep = 0
+        self.unique_states = []
+        self.train_runtime = None
+
+    def act(self, state):
+        state = torch.from_numpy(np.expand_dims(state, axis=0)).float().to(DEVICE)
+        self.policy_old.eval()
+        with torch.no_grad():
+            logits = self.policy_old(state)
+            probs = F.softmax(logits, dim=-1)
+            dist = Categorical(probs)
+            action = dist.sample()
+            logprob = dist.log_prob(action)
+
+        # Armazena o logprob da ação tomada para usar no step/learn
+        self.last_logprob = logprob.detach()
+        return action.item()
+
+    def step(self, observation, action, reward, next_state):
+        # Atualização dinâmica de camadas (conforme seu padrão)
+        if observation[self.dev_id] not in self.unique_states:
+            self.unique_states.append(observation[self.dev_id])
+            for model in [self.local_nn, self.critic_nn, self.policy_old]:
+                model.update_output_layer(self.unique_states)
+
+        # Converte o estado atual (dicionário para array) em tensor
+        state_tensor = torch.tensor(np.array(list(observation.values())), dtype=torch.float)
+
+        # Salva na memória temporária
+        self.states.append(state_tensor)
+        self.actions.append(torch.tensor(action))
+        self.rewards.append(torch.tensor(reward, dtype=torch.float))
+        self.logprobs.append(self.last_logprob)
+
+        self.timestep += 1
+
+        # Treina quando atingir o tamanho do batch
+        if self.timestep % BATCH_SIZE == 0:
+            start = time.time()
+            self.learn()
+            self.train_runtime = time.time() - start
+            self.clear_buffer()
+
+    def learn(self):
+        # 1. Preparar Tensores (Garantir que lp_old e actions sejam 1D)
+        old_states = torch.stack(self.states).to(DEVICE).detach()
+        old_actions = torch.stack(self.actions).to(DEVICE).detach().squeeze()  # [BATCH]
+        old_logprobs = torch.stack(self.logprobs).to(DEVICE).detach().squeeze()  # [BATCH]
+
+        # 2. Calcular Retornos Acumulados (Rewards-to-go)
+        discounted_rewards = []
+        r_sum = 0
+        for r in reversed(self.rewards):
+            r_sum = r + (self.discount * r_sum)
+            discounted_rewards.insert(0, r_sum)
+
+        # Normalização dos retornos para estabilidade
+        rtns = torch.tensor(discounted_rewards, dtype=torch.float).to(DEVICE)
+        rtns = (rtns - rtns.mean()) / (rtns.std() + 1e-5)
+
+        # 3. K-Epochs de Otimização
+        for _ in range(self.k_epochs):
+            # Avaliar novas probabilidades e valores
+            self.local_nn.train()
+            self.critic_nn.train()
+
+            # Actor: Logits -> Probs -> LogProb
+            logits = self.local_nn(old_states)
+            probs = F.softmax(logits, dim=-1)
+            dist = Categorical(probs)
+            new_logprobs = dist.log_prob(old_actions)  # Saída deve ser [BATCH]
+            entropy = dist.entropy()
+
+            # Critic: Valor do estado (V_s)
+            # Como sua DQN pode retornar múltiplos valores, pegamos o max ou média
+            # O ideal é que o Critic retorne apenas 1 valor por estado.
+            V_s = self.critic_nn(old_states).max(dim=1)[0]  # [BATCH]
+
+            # 4. Cálculo do Ratio e Vantagem
+            # Ambas as partes devem ter a mesma dimensão [BATCH]
+            ratios = torch.exp(new_logprobs - old_logprobs)
+            advantages = rtns - V_s.detach()
+
+            # 5. Surrogate Loss (Clipping)
+            surr1 = ratios * advantages
+            surr2 = torch.clamp(ratios, 1 - self.eps_clip, 1 + self.eps_clip) * advantages
+
+            # Loss Combinada: -Policy + Value - Entropy
+            actor_loss = -torch.min(surr1, surr2).mean()
+            critic_loss = F.mse_loss(V_s, rtns)
+
+            loss = actor_loss + 0.5 * critic_loss - 0.01 * entropy.mean()
+
+            self.optimizer.zero_grad()
+            loss.backward()
+            self.optimizer.step()
+
+        # Sincroniza política antiga
+        self.policy_old.load_state_dict(self.local_nn.state_dict())
+
+    def clear_buffer(self):
+        self.states, self.actions, self.logprobs, self.rewards = [], [], [], []
+
 
 def create_agents(alg_name, state_size, actuators_list, **params):
     if alg_name == 'DQN':
@@ -291,6 +423,19 @@ def create_agents(alg_name, state_size, actuators_list, **params):
                 dev_id=actuator, n=params['n'], state_size=state_size,
                 seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name']), lr=params['lr']
+            )
+            for actuator in actuators_list
+        }
+    elif alg_name == 'PPO':
+        agents = {
+            actuator: PPOAgent(
+                dev_id=actuator,
+                state_size=state_size,
+                seed=params['seed'],
+                lr=params.get('lr', 0.0003),
+                discount=params.get('discount', 0.99),
+                eps_clip=params.get('eps_clip', 0.2),  # Parâmetro de clipping do PPO
+                k_epochs=params.get('k_epochs', 4)  # Quantas vezes treinar no mesmo batch
             )
             for actuator in actuators_list
         }

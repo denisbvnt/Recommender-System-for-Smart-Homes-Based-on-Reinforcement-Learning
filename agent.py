@@ -275,6 +275,92 @@ class DifferentialSemigradientNstepSarsa(Agent):
         self.optimizer.step()
 
 
+class SupervisedAgent(Agent):
+    '''
+    Online Supervised Learning Agent (Behavior Cloning)
+    Baseline for comparison with RL algorithms.
+    It treats the problem as a classification task: Given State -> Predict Action.
+    '''
+
+    def __init__(self, dev_id, state_size, seed, action_selector, lr):
+        self.dev_id = dev_id
+        self.state_size = state_size
+        self.seed = random.seed(seed)
+
+        # Reutilizamos a arquitetura DQN, mas ela atuará como um Classificador
+        self.local_nn = DQN(state_size, seed).to(DEVICE)
+
+        # CrossEntropyLoss é adequado para classificação multiclasse (escolher uma ação do dicionário)
+        self.loss_fn = nn.CrossEntropyLoss()
+        self.optimizer = torch.optim.Adam(self.local_nn.parameters(), lr=lr)
+
+        # Buffer simples, pois SL não precisa de next_state ou reward, mas vamos manter a estrutura
+        self.batch_size = BATCH_SIZE
+        self.memory = ReplayBuffer(BUFFER_SIZE, BATCH_SIZE, 'random')  # Uniform é padrão para SL
+
+        self.update_frequence = UPDATE_FREQUENCE_MAX
+        self.timestep = 0
+        self.action_selector = action_selector
+        self.unique_states = []
+        self.train_runtime = None
+        self.rec_runtime = None
+
+    def step(self, observation, action, reward, next_state):
+        """
+        In Supervised Learning, 'step' collects data: (State, Label).
+        Here, 'action' is the Label (what the user actually did).
+        """
+        # Manter a lógica de expansão dinâmica da camada de saída
+        if observation[self.dev_id] not in self.unique_states:
+            self.unique_states.append(observation[self.dev_id])
+            self.local_nn.update_output_layer(self.unique_states)
+
+        # O agente supervisionado precisa saber todas as ações possíveis para classificar
+        # Se a ação atual for nova, expande a rede também (importante para evitar erro de dimensão)
+        # Nota: Dependendo de como seu DQN foi feito, talvez ele já lide com isso,
+        # mas garantimos que o output layer cubra a ação alvo.
+
+        state = np.array(list(observation.values()))
+
+        # Armazena na memória.
+        # Nota: Reward e Next_State são ignorados no learn(), mas salvos para manter compatibilidade
+        self.memory.add(state, action, reward, next_state)
+        self.timestep += 1
+
+        # Treina periodicamente
+        if self.timestep % self.update_frequence == 0:
+            if len(self.memory) > self.batch_size:
+                experiences = self.memory.sample()
+                start = time.time()
+                self.learn(experiences)
+                self.train_runtime = time.time() - start
+
+    def learn(self, experiences):
+        """
+        Updates the network to minimize the difference between predicted action and user action.
+        """
+        states, actions, _, _ = experiences  # Ignora rewards e next_states
+
+        self.local_nn.train()
+
+        # Forward pass: A rede chuta "scores" para cada ação possível
+        predictions = self.local_nn(states)
+
+        # Target: As ações que o usuário de fato realizou (índices inteiros)
+        # O shape de actions deve ser (Batch,), e predictions (Batch, Num_Actions)
+        # O ReplayBuffer costuma retornar actions como (Batch, 1), precisamos dar squeeze
+        targets = actions.squeeze().long()
+
+        # Calcula o erro: Quão longe o chute estava da ação real?
+        loss = self.loss_fn(predictions, targets)
+
+        self.optimizer.zero_grad()
+        loss.backward()
+        self.optimizer.step()
+
+        # Não há soft_update aqui, pois não há Target Network em Supervised Learning puro
+
+
 def create_agents(alg_name, state_size, actuators_list, **params):
     if alg_name == 'DQN':
         agents = {
@@ -291,6 +377,15 @@ def create_agents(alg_name, state_size, actuators_list, **params):
                 dev_id=actuator, n=params['n'], state_size=state_size,
                 seed=params['seed'],
                 action_selector=get_action_selector(params['action_selector_name']), lr=params['lr']
+            )
+            for actuator in actuators_list
+        }
+    elif alg_name == 'Supervised':
+        agents = {
+            actuator: SupervisedAgent(
+                dev_id=actuator, state_size=state_size, seed=params['seed'],
+                action_selector=get_action_selector(params['action_selector_name']),
+                lr=params['lr']
             )
             for actuator in actuators_list
         }

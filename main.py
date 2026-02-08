@@ -12,6 +12,7 @@ from search_parameters import parameters_searcher
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--k', default=-1, type=int)
+    parser.add_argument('--parallel', action='store_true')
     args = parser.parse_args()
 
     # Data load and treatment
@@ -56,7 +57,7 @@ def main():
         parameters_searcher(data=historic, sensors_list=sensors_list,
                             rooms_actuators_dict=rooms_actuators_dict,
                             dataset_name=folder_name, experiment_path=experiment_path,
-                            k=args.k)
+                            k=args.k, parallel=args.parallel)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from parameters import SECS_TO_REC, ACTION_SELECTORS, ALGORITHMS, EXPERIENCE_TYP
 from joblib import Parallel, delayed
 from tqdm import tqdm
 
-def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path, k):
+def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, experiment_path, k, parallel):
     actuators_list = [actuator for key in rooms_actuators_dict for actuator in rooms_actuators_dict[key]]
     device_list = actuators_list + sensors_list
 
@@ -37,6 +37,19 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
                 'seed': [0, 1, 2],
                 'lr': LEARNING_RATE
             }
+        elif algorithm == 'Supervised':
+            params = {
+                'algorithm': [algorithm],
+                'state_type': STATE_TYPES,
+                # Supervised Learning não precisa de exploração (Epsilon),
+                # então forçamos 'Greedy' para pegar a maior probabilidade.
+                'action_selector_name': ['Greedy'],
+                'seed': [0, 1, 2],
+                'lr': LEARNING_RATE
+                # Não usa 'discount'
+                # Não usa 'experience_type' (usa o padrão do buffer)
+                # Não usa 'n'
+            }
 
         if k != -1:
             params_combinations += [dict(zip(params, params_combination))
@@ -53,10 +66,17 @@ def parameters_searcher(data, sensors_list, rooms_actuators_dict, dataset_name, 
     print(f'Experiments to be performed = {total_experiments}')
     print('=' * 150)
 
-    list(Parallel(n_jobs=-1)(delayed(run_experiment)(
-        historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
-        params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
-    ) for param_combination in tqdm(params_combinations)))
+    if parallel:
+        list(Parallel(n_jobs=-1)(delayed(run_experiment)(
+            historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
+            params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
+        ) for param_combination in tqdm(params_combinations)))
+    else:
+        for param_combination in tqdm(params_combinations):
+            run_experiment(
+                historic=data.copy(), device_list=device_list, rooms_actuators_dict=rooms_actuators_dict,
+                params=param_combination, experiment_path=experiment_path, dataset_name=dataset_name
+            )
 
 def run_experiment(historic, device_list, rooms_actuators_dict, params, experiment_path, dataset_name):
     start_time = datetime.now()

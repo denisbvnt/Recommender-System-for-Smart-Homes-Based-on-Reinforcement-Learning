@@ -1,4 +1,5 @@
 import numpy as np
+import torch
 import torch.nn.functional as F
 from parameters import DECAY_EVERY, EPSILON_DECAY, EPSILON_INIT, EPSILON_MIN, T, MIN_T, MAX_T
 
@@ -102,6 +103,21 @@ class RewardBasedEpsilonGreedySelector:
         #             self.epsilon = min(self.epsilon_max, self.epsilon)
         # self.last_reward = avg_reward
 
+class GreedySelector:
+    '''
+    Selects the action with the highest value (argmax).
+    Used for Supervised Learning or RL Evaluation.
+    '''
+    def __init__(self):
+        pass
+
+    def select(self, values):
+        # values: Tensor contendo os Q-values ou Logits da rede
+        # Retorna o índice do maior valor
+        return torch.argmax(values).item()
+
+    def set_param(self, avg_reward):
+        pass
 
 def get_action_selector(action_selector_name):
     if action_selector_name == 'softmax':
@@ -113,4 +129,6 @@ def get_action_selector(action_selector_name):
         action_selector = RewardBasedSoftmaxSelector(min_T=MIN_T, max_T=MAX_T)
     elif action_selector_name == 'rb-epsilon-greedy':
         action_selector = RewardBasedEpsilonGreedySelector(epsilon_max=EPSILON_INIT, epsilon_min=EPSILON_MIN)
+    elif action_selector_name == 'Greedy':
+        return GreedySelector()
     return action_selector

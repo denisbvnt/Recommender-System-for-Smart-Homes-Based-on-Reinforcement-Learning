@@ -1,0 +1,1 @@
+{'algorithm': 'Supervised', 'state_type': 'multiple', 'params': {'action_selector_name': 'Greedy', 'seed': 1, 'lr': 0.0001}, 'status': 'OK!', 'runtime': '1223.906435 seconds', 'train_avg_runtime': 0.0009267513568584735, 'rec_avg_runtime': 0.0020894454075739933}
